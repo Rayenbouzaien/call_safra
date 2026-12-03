@@ -7,48 +7,60 @@
   <title>Hoot: The Owl Who Remembers</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23102036'/%3E%3Ccircle cx='22' cy='28' r='9' fill='%23f4d35e'/%3E%3Ccircle cx='42' cy='28' r='9' fill='%23f4d35e'/%3E%3Ccircle cx='22' cy='28' r='4' fill='%230b1020'/%3E%3Ccircle cx='42' cy='28' r='4' fill='%230b1020'/%3E%3Cpath d='M32 34l7 8-7 5-7-5z' fill='%23f4a261'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/story.css">
   <!-- TODO(human): link ./css/eras.css here once the era stylesheet is delivered. -->
 </head>
-<body data-era="2006">
+<body data-era="dial-up" data-year="2006">
   <h1 class="sr-only">Hoot: The Owl Who Remembers</h1>
 
   <main id="stage" aria-label="Hoot's timeline">
-    <div id="world">
-      <!-- Step 2 sandbox: replaced by the chapter loader in Step 3. -->
-      <section id="sandbox" class="sandbox" aria-label="Collision test chamber">
-        <p class="sandbox-title">2006 // COLLISION TEST</p>
-        <div class="spawn-marker" data-spawn aria-hidden="true"></div>
+    <header class="story-bar">
+      <div class="story-bar__brand">
+        <img class="story-bar__owl" src="./assets/owl.svg" alt="">
+        <span>Hoot</span>
+      </div>
 
-        <div class="platform platform--start" data-solid></div>
-        <div class="platform platform--oneway" data-solid data-oneway></div>
-        <p class="platform platform--paragraph" data-solid>
-          A paragraph with a firm opinion about gravity.
-        </p>
-        <ul class="platform platform--list" data-solid>
-          <li>row one</li>
-          <li>row two</li>
-          <li>row three</li>
-        </ul>
-        <div class="platform platform--bounce" data-solid data-bounce="980"></div>
-        <div class="wall" data-solid></div>
+      <div class="story-bar__now">
+        <span id="year-display">2006</span>
+        <span id="era-display">Dial-up</span>
+      </div>
 
-        <div class="pickup" data-pickup="feather" data-fact="dialup-1" aria-label="Memory feather">✦</div>
-        <div class="hazard" data-hazard data-damage="10" aria-label="Hazard"></div>
-        <div class="trigger" data-trigger="debug-goal" aria-label="Goal trigger">GOAL</div>
-      </section>
-    </div>
+      <div class="memory-badge" aria-label="Memory remaining">
+        <span aria-hidden="true">◈</span>
+        <span id="memory-value">100</span>
+      </div>
+    </header>
+
+    <div id="scene-root" class="scene-root"></div>
+
+    <footer class="story-footer">
+      <p class="controls-hint" aria-hidden="true">
+        <kbd>Tab</kbd> choose <span>·</span> <kbd>Enter</kbd> confirm
+      </p>
+      <nav class="timeline-wrap" aria-label="Memory timeline">
+        <ol id="timeline" class="timeline"></ol>
+      </nav>
+    </footer>
   </main>
 
-  <div id="hud" aria-live="polite"></div>
-  <div id="pingu-slot" aria-hidden="true"></div>
+  <div id="pingu-slot" aria-hidden="true">
+    <!-- TODO(human): js/ui/pingu.js mounts Pingu here. -->
+  </div>
 
-  <p class="controls-hint" aria-hidden="true">
-    <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> move
-    <span>·</span> <kbd>Space</kbd> flap
-  </p>
+  <div id="announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <div id="transition" class="transition" hidden aria-hidden="true">
+    <img class="transition__hoot" src="./assets/owl.svg" alt="">
+    <div class="transition__copy">
+      <p class="transition__from" data-transition-from></p>
+      <p class="transition__year" data-transition-year></p>
+      <p class="transition__to" data-transition-to></p>
+    </div>
+    <p class="transition__era" data-transition-era></p>
+  </div>
 
   <noscript>
-    <p class="noscript">Hoot needs JavaScript enabled to fly.</p>
+    <p class="noscript">Hoot needs JavaScript enabled to remember.</p>
   </noscript>
 
   <script type="module" src="./js/main.js"></script>

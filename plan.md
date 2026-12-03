@@ -1,183 +1,203 @@
 # Hoot: The Owl Who Remembers — Build Plan
 
-A one-page, vanilla-JS platformer where the timeline 2006 → present → possible futures is
-built from real HTML elements. Pingu (the KPS mascot) is the narrator and mood barometer.
+An interactive, one-page timeline story. The player moves scene to scene
+(2006 → 2008 → 2012–15 → 2016 → 2020 → 2022–25 → Future). Each scene is a story
+beat typed by Hoot plus a playable puzzle built from real HTML elements. Solving
+or failing a puzzle changes state, records a memory, and opens a time-travel
+transition. Pingu is the mood barometer and click-to-hint companion.
+
+There is **no physics avatar**. Mouse and keyboard operate the puzzles directly.
+The old physics engine (`loop.js`, `collisions.js`, `player.js`, camera, debug)
+is intentionally kept as optional infrastructure but is not part of the story
+runtime.
 
 ## Hard constraints
 
-- Vanilla HTML/CSS/JS (ES modules). No frameworks, no build step, no external libraries.
-- Runs from a static server (`python3 -m http.server 8000`). Offline, no external requests.
-- Desktop first: arrows/WASD, Space to flap, E to interact, hold R to rewind.
-- 60fps target. Fixed timestep. `getBoundingClientRect` cached once per frame per active element.
-- Small, readable, commented. No dead code.
+- Vanilla HTML/CSS/JS ES modules. No frameworks, no build step, no libraries.
+- Runs from a static server (`python3 -m http.server 8000`); fully offline.
+- Desktop first. Every puzzle must be keyboard operable.
+- Narration is announced through an `aria-live` region.
+- 60fps target; transitions must not strand the story in a background tab.
+- One scene mounted at a time.
+- Puzzles have a clear win state and a clear fail state. Failure changes
+  state/story and always offers a way forward; it never dead-ends.
+- Keep code small, readable, and commented. No dead code in the story runtime.
 
 ## Ownership
 
-Agent owns: `index.html`, `css/base.css`, `js/main.js`, `js/config.js`, `js/engine/*`,
-`js/behaviors/*`, `js/chapters/registry.js`, chapter modules, `js/ui/hud.js`,
-`js/ui/dialogue.js`, `assets/owl.svg`, debug mode.
+Agent owns: `index.html`, `css/base.css`, `css/story.css`, `js/main.js`,
+`js/story/*`, `js/scenes/registry.js`, scene modules, future HUD/memory-card
+components, `assets/owl.svg`, debug mode.
 
-Human owns: `assets/pingu.svg`, `js/ui/pingu.js`, `data/story.json`, `css/eras.css`,
-chapter copy/facts.
+Human owns: `assets/pingu.svg`, `js/ui/pingu.js`, `data/story.json`,
+`css/eras.css`, chapter copy/facts.
 
-The agent must not edit human-owned files. Use `window.Pingu` and `ctx.story` with graceful
-fallbacks until the human delivers; leave `// TODO(human):` comments at the seams.
+Do not edit human-owned files. Use `window.Pingu` with graceful fallbacks and
+leave `// TODO(human):` comments at the seams. Empty stubs are fine until the
+human delivers them.
 
-Human stubs needed before Step 3 (empty files are fine): `css/eras.css`, `data/story.json`,
-`js/ui/pingu.js`, `assets/pingu.svg`.
+## Scene architecture
 
-## Architecture decisions
+1. **Manager:** loads exactly one scene into `#scene-root`, owns the timeline
+   chrome, applies completion results, drives transitions, and mounts the next
+   scene. A missing scene is rendered as a locked memory, not as a crash.
+2. **Registry:** `js/scenes/registry.js` exports the fixed `timeline` metadata
+   and the registered `scenes`. Adding a scene is one import plus one registry
+   entry.
+3. **State:** one observable store. Scenes read snapshots and call
+   `ctx.setState(patch)`. Completion patches are applied by the manager.
+4. **Transition:** a full-screen year roll, era relabel, and Hoot fly-by.
+   `document.body[data-era]` changes before the next scene mounts.
+5. **Story layer (Step 2):** typed narration, memory card, Pingu mood/hint hooks.
+6. **Remember (Step 7):** one undo/retry per scene, `localStorage` save,
+   hash/debug scene jump.
 
-1. **Camera:** fixed `#stage` + transformed `#world`. Player and colliders live in world
-   coordinates; the camera translates the world. This keeps physics deterministic and avoids
-   native-scroll jank. `IntersectionObserver` still observes chapter sections as they enter
-   the viewport.
-2. **Timeline:** `.chapter` sections stack vertically in `#world`; each is a wide stage.
-   Chapters may have different heights. The owl can move horizontally inside a chapter and
-   fall/flap between eras.
-3. **Chapter set:** 2006, 2008, 2012 (social; added because the concept includes it), 2016,
-   2020, 2024, future.
-4. **State:** `{ era, trust, health, truth, planet, feathers, flags, memory }`; mutate only via
-   `setState(patch)`, which emits `stateChange`.
-5. **Rewind:** 5s ring buffer at 20–30Hz of player + state + opt-in behavior snapshots. Hold R
-   drains `memory`; releasing resumes.
-6. **Pingu:** agent only calls `window.Pingu.{setMood,say,pulse}`. Pingu click-to-hint will
-   dispatch a `pingu:hint` DOM event; the agent listens and speaks the current chapter hint.
-
-## Contracts
-
-### DOM attributes
-
-- `data-solid` — solid AABB. Optional `data-oneway` — collide only from above.
-- `data-hazard` — damage on overlap. Optional `data-damage="N"`, `data-repeat`.
-- `data-pickup` — collected on overlap. Optional `data-pickup="feather"`, `data-fact="id"`.
-- `data-trigger` — emits `trigger` on overlap (once unless `data-repeat`).
-- `data-behavior="progress|table|range|form|checkbox|details|textarea"`.
-- `data-year`, `data-era`, `data-solid-in="2006,2020"` (era or flag token).
-- Optional engine extras: `data-active="false"`, `data-bounce`, `data-spawn`.
-- Player, HUD, and chapter roots keep stable IDs/classes so human CSS can target them.
-
-### State
-
-```js
-{ era: '2006', trust: 50, health: 100, truth: 50, planet: 50,
-  feathers: [], flags: {}, memory: 100 }
-```
-
-### Bus events
-
-`stateChange`, `pickup`, `hazardHit`, `trigger`, `chapterEnter`, `chapterExit`,
-`rewindStart`, `rewindEnd`, `win`, `gameOver`, `respawn`.
-
-### Chapter module
+## Scene contract
 
 ```js
 export default {
-  year: '2006', theme: 'dial-up',
-  spawn: { x: 120, y: 160 },          // chapter-local coordinates
+  year: "2006",
+  era: "dial-up",
+  intro: ["...", "..."],
   mount(root, ctx) {},
-  update(dt, ctx) {},
-  unmount() {}
+  onComplete(result, ctx) {},
+  unmount() {},
 };
 ```
 
-### Behavior module
+`mount` renders into the supplied root. `onComplete` runs after the manager has
+applied the result and emitted `sceneComplete`, before the transition. `unmount`
+removes listeners/timers.
+
+### Scene context
 
 ```js
-register(name, {
-  init(el, ctx), update(el, dt, ctx), onTouch(el, player),
-  destroy(el), snapshot(el, ctx), restore(el, snap, ctx) // snapshot/restore optional
-});
-```
-
-### Story JSON (proposed schema)
-
-```json
-{
-  "chapters": {
-    "2006": { "title": "", "intro": "", "hints": [], "facts": {}, "goal": "" }
-  },
-  "endings": {
-    "climate": { "title": "", "body": "" },
-    "ai": { "title": "", "body": "" },
-    "connection": { "title": "", "body": "" }
-  }
+ctx = {
+  year, era, index, total,
+  state,                 // latest state snapshot (getter)
+  next,                  // next timeline entry + { locked } or null
+  setState(patch),       // immediate patch for in-scene feedback
+  announce(message),     // aria-live narration
+  complete(result),      // solve/finish this scene; idempotent
+  bus,                   // engine event bus
 }
 ```
 
-## Roadmap
+### Completion result
 
-### Step 1 — Boot + owl
+```js
+ctx.complete({
+  state: { trust: 60, planet: 45 },  // state patch
+  flags: { heardDialup: true },      // merged into state.flags
+  feathers: ["dialup-1"],            // appended once
+  card: { title: "...", body: "..." }, // memory card payload (Step 2)
+  next: "2010",                      // optional timeline skip
+  fail: false,                       // records a failed outcome (Step 2+)
+});
+```
 
-- [x] `index.html`, `css/base.css`, `js/config.js`, `js/main.js`, `assets/owl.svg`.
-- [x] Fixed 1/60 loop with rAF, dt clamp, pause-safe timing.
-- [x] Input: arrows/WASD, Space flap, E interact, R held; ignore form controls.
-- [x] Player: gravity, max fall, flap impulse, coyote time, one air flap, facing, world bounds.
-- [x] Test with `python3 -m http.server 8000`: owl falls, flaps, moves; console clean.
+`state.memory` is the rewind budget. `card` is the memory-card payload, so they
+never collide. The manager applies state, emits `sceneComplete`, calls
+`onComplete`, runs the transition, and mounts the next scene.
 
-### Step 2 — Collisions + camera + debug
+## Timeline registry
 
-- [x] Build `bus.js`, `collisions.js`, `camera.js`, debug overlay.
-- [x] AABB vs tagged elements in mounted chapters; axis-separated; one-way/bounce; hazard/pickup/trigger events.
-- [x] Camera deadzone/clamping; cached rects; fall-out respawn.
-- [x] Done when owl lands on `<div>/<p>/<ul>`, bumps walls, collects pickups, takes hazards, and `?debug` shows outlines + FPS.
+```js
+export const timeline = [
+  { year: "2006", era: "dial-up", label: "2006", eraLabel: "Dial-up" },
+  // ...
+];
 
-### Step 3 — State + HUD + chapter loader
+export const scenes = [ch2006, ch2020];
+```
 
-- `state.js`, `hud.js`, `dialogue.js`, chapter registry/loader, placeholder chapters.
-- IO-based era switching; mount current + neighbours, unmount others; `body[data-era]`.
-- Story fallback loader + Pingu stub; memory-feather fact `<dialog>`.
-- Done when flying through eras updates HUD and era styling, only nearby chapters mounted.
+Timeline order is fixed even if a scene is not written yet. Registered scenes
+are playable; unregistered entries show a locked-memory view with a return
+button. Era slugs: `dial-up`, `broadband`, `social`, `feed`, `pandemic`,
+`scroll`, `future`.
 
-### Step 4 — Behaviors + 2006
+## State
 
-- Behavior registry/scanner; `progress` bridges; 2006 chapter (`Add Top 8` gate, bouncy `<span>`, feather, goal).
-- Done when 2006 is playable end-to-end and Pingu comments via stub.
+```js
+{
+  era: "dial-up", year: "2006",
+  trust: 50, health: 100, truth: 50, planet: 50,
+  feathers: [], flags: {}, memory: 100
+}
+```
 
-### Step 5 — 2020
+Numeric values clamp to 0–100. `flags` merge; `feathers` append uniquely.
+All writes go through `setState`, which emits `stateChange`.
 
-- `range` distance bubble, `form` checkbox door, video-grid tile platforms; `ch2020`.
-- Done when the chapter is playable with health hazards and a goal.
+## Bus events
 
-### Step 6 — Future + Pingu mood
+Implemented now: `sceneEnter`, `sceneExit`, `sceneComplete`, `stateChange`.
 
-- `future.js` with climate/AI/connection branches; time-slider preview; `win`.
-- State→Pingu mood mapping; click-to-hint event.
-- Done when three branches respond to state and Pingu mood changes.
+Reserved for later steps: `memoryCard`, `rewindStart`, `rewindEnd`, `win`,
+`gameOver`, `pingu:hint` (DOM event from Pingu).
 
-### Step 7 — Rewind
+## Build order
 
-- Ring buffer, memory cost, visual filter, behavior snapshot/restore; `rewindStart/End`.
-- Done when holding R rewinds ~5s, restores player/state, and cannot softlock.
+### Step 1 — Manager + registry + transition + locked next
 
-### Step 8 — 2008
+- [x] `js/story/state.js`, `js/story/transition.js`, `js/story/manager.js`.
+- [x] Timeline registry with all era metadata; one registered 2006 fixture.
+- [x] One scene mounted at a time; completion applies state, emits events, and
+      advances.
+- [x] Year-roll overlay, era relabel, Hoot fly-by, reduced-motion fallback, and
+      a background-tab timeout.
+- [x] Locked next memory with a keyboard-operable return action.
+- [x] `?debug` exposes `{ state, manager, transition, timeline, scenes, bus }`.
 
-- `table` behavior (collapsing rows), `ch2008`, in-world trust `<meter>`.
-- Done when the chapter is playable.
+### Step 2 — Story text + memory card + Pingu
 
-### Step 9 — 2012 social
+- Typed narration with skip/reveal, `aria-live`, and reduced-motion support.
+- Memory card component fed by `result.card`; visible after completion.
+- `window.Pingu` fallback adapter: `setMood`, `say`, `pulse`; click dispatches
+  `pingu:hint`; mood maps from state.
+- Done when narration, card, and Pingu all respond to a completed scene.
 
-- `checkbox` likes, notification-badge hazards, scrolling `<ul>` feed; `ch2012`.
-- Done when the chapter is playable.
+### Step 3 — 2006 reference scene
 
-### Step 10 — 2016 misinformation
+- Pop-up triage vs progress bar: close/keep pop-ups, win by reaching the signal,
+  fail by losing the connection; failure changes trust/flags.
+- Feather pickup, memory card, and goal trigger.
+- Done when 2006 is playable end-to-end, including one fail path and retry.
 
-- `details` magnifier/truth reveal, lie `<span>` shatter-to-platform; `ch2016`.
-- Done when the chapter is playable.
+### Step 4 — 2020 hero scene
 
-### Step 11 — 2024 AI
+- Range sliders drive a live infection graph; form controls open a door.
+- Health/planet consequences; clear fail state with a way forward.
+- Done when the graph visibly responds to the sliders and the puzzle can be
+  won and failed.
 
-- `textarea` prompt spawns bridge/ladder, `<select>` tone; `ch2024`; typing mode pauses owl.
-- Done when the chapter is playable.
+### Step 5 — 2008, 2016, 2022–25
 
-### Step 12 — Polish + QA
+- 2008: collapsing table rows and a trust meter.
+- 2016: `details` truth reveal and a lie that becomes a platform.
+- 2022–25: scrolling feed, notification hazards, and attention choices.
+- Done when each scene is playable with win/fail consequences.
 
-- Touch controls, reduced motion, performance pass, clean console, full playthrough.
+### Step 6 — Future + endings
+
+- Climate/AI/connection branches driven by state; time-slider preview.
+- Three endings selected from trust/truth/planet/flags.
+- Done when all branches and endings are reachable.
+
+### Step 7 — Remember, save, polish
+
+- One undo/retry per scene; replay completed memories.
+- `localStorage` save + hash/debug scene jump.
+- Touch controls, reduced motion, performance pass, clean console, full
+  playthrough.
 - Verify no human-owned file was modified; document remaining TODOs.
-- Done when the whole timeline runs start-to-finish offline.
 
 ## Testing
 
 - Serve: `python3 -m http.server 8000`, open `http://localhost:8000`.
-- Every step: check DevTools console is clean, no external requests, debug FPS near 60.
-- Each chapter has a debug jump entry and a visible goal trigger.
+- Every step: clean console, no external requests, no failed requests.
+- Scene hand-off: complete 2006, watch the year roll, land on locked 2008,
+  return to 2006, and confirm keyboard focus/Enter still works.
+- Transition fallback: confirm the overlay resolves even if rAF is throttled.
+- Accessibility: Tab reaches every control; `aria-live` announces scene, memory,
+  locked state, and hint. Reduced motion removes the fly-by.
