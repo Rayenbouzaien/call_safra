@@ -15,6 +15,10 @@ export const CONFIG = Object.freeze({
     flapImpulse: -740,
     coyoteTime: 0.1,
     airFlaps: 1,
+    bounceImpulse: -980,
+    hurtInvuln: 0.9,
+    hurtKnockbackX: 300,
+    hurtKnockbackY: -380,
   }),
 
   player: Object.freeze({
@@ -22,5 +26,18 @@ export const CONFIG = Object.freeze({
     height: 56,
     startXRatio: 0.5,
     startYRatio: 0.2,
+  }),
+
+  camera: Object.freeze({
+    follow: 9,
+    deadzoneX: 96,
+    deadzoneY: 72,
+    lookAheadX: 42,
+    lookAheadY: 24,
+  }),
+
+  collisions: Object.freeze({
+    hazardCooldown: 0.85,
+    triggerRepeatCooldown: 0.75,
   }),
 });

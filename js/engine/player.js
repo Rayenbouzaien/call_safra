@@ -11,8 +11,9 @@ const approach = (value, target, delta) => {
 };
 
 /**
- * Hoot, the player. Coordinates are world-space pixels. Until Step 2 adds
- * real platforms, the world bounds double as the floor.
+ * Hoot, the player. Coordinates are world-space pixels. Horizontal world
+ * bounds are clamped here; vertical collisions and the floor come from the
+ * collision solver passed to update().
  */
 export function createPlayer({ world, config = CONFIG } = {}) {
   if (!world) throw new TypeError("createPlayer: world element is required");
@@ -47,6 +48,7 @@ export function createPlayer({ world, config = CONFIG } = {}) {
     grounded: false,
     coyote: 0,
     airFlaps: physics.airFlaps,
+    hurtTimer: 0,
   };
 
   const spawn = { x: 0, y: 0 };
@@ -61,7 +63,7 @@ export function createPlayer({ world, config = CONFIG } = {}) {
     bounds.height = Math.max(0, nextHeight);
 
     state.x = clamp(state.x, 0, Math.max(0, bounds.width - width));
-    state.y = clamp(state.y, 0, Math.max(0, bounds.height - height));
+    state.y = Math.max(0, state.y);
     render();
   }
 
@@ -73,6 +75,8 @@ export function createPlayer({ world, config = CONFIG } = {}) {
     state.grounded = false;
     state.coyote = 0;
     state.airFlaps = physics.airFlaps;
+    state.hurtTimer = 0;
+    el.classList.remove("is-hurt");
     render();
   }
 
@@ -85,7 +89,25 @@ export function createPlayer({ world, config = CONFIG } = {}) {
     place(spawn.x, spawn.y);
   }
 
-  function update(dt, input) {
+  function applyHurt(sourceX) {
+    if (state.hurtTimer > 0) return false;
+
+    const direction = state.x + width / 2 < sourceX ? -1 : 1;
+    state.hurtTimer = physics.hurtInvuln;
+    state.vx = direction * physics.hurtKnockbackX;
+    state.vy = physics.hurtKnockbackY;
+    state.grounded = false;
+    state.coyote = 0;
+    el.classList.add("is-hurt");
+    return true;
+  }
+
+  function update(dt, input, solver = null) {
+    if (state.hurtTimer > 0) {
+      state.hurtTimer = Math.max(0, state.hurtTimer - dt);
+      if (state.hurtTimer === 0) el.classList.remove("is-hurt");
+    }
+
     const axis = input.axisX();
 
     if (axis !== 0) {
@@ -110,10 +132,11 @@ export function createPlayer({ world, config = CONFIG } = {}) {
 
     state.vy = Math.min(state.vy + physics.gravity * dt, physics.maxFall);
 
-    state.x += state.vx * dt;
-    state.y += state.vy * dt;
+    const previousY = state.y;
 
-    // Horizontal bounds.
+    state.x += state.vx * dt;
+    if (solver) solver.resolveX(state);
+
     if (state.x < 0) {
       state.x = 0;
       state.vx = 0;
@@ -122,21 +145,19 @@ export function createPlayer({ world, config = CONFIG } = {}) {
       state.vx = 0;
     }
 
-    // Vertical bounds. This is a temporary floor until Step 2's colliders.
+    state.grounded = false;
+    state.y += state.vy * dt;
+    if (solver) solver.resolveY(state, previousY);
+
     if (state.y < 0) {
       state.y = 0;
       if (state.vy < 0) state.vy = 0;
     }
 
-    const floor = bounds.height - height;
-    if (state.y >= floor) {
-      state.y = Math.max(0, floor);
-      if (state.vy > 0) state.vy = 0;
-      state.grounded = true;
+    if (state.grounded) {
       state.coyote = physics.coyoteTime;
       state.airFlaps = physics.airFlaps;
     } else {
-      state.grounded = false;
       state.coyote = Math.max(0, state.coyote - dt);
     }
   }
@@ -151,5 +172,6 @@ export function createPlayer({ world, config = CONFIG } = {}) {
     place,
     setSpawn,
     reset,
+    applyHurt,
   };
 }

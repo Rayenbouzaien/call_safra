@@ -13,7 +13,30 @@
   <h1 class="sr-only">Hoot: The Owl Who Remembers</h1>
 
   <main id="stage" aria-label="Hoot's timeline">
-    <div id="world"></div>
+    <div id="world">
+      <!-- Step 2 sandbox: replaced by the chapter loader in Step 3. -->
+      <section id="sandbox" class="sandbox" aria-label="Collision test chamber">
+        <p class="sandbox-title">2006 // COLLISION TEST</p>
+        <div class="spawn-marker" data-spawn aria-hidden="true"></div>
+
+        <div class="platform platform--start" data-solid></div>
+        <div class="platform platform--oneway" data-solid data-oneway></div>
+        <p class="platform platform--paragraph" data-solid>
+          A paragraph with a firm opinion about gravity.
+        </p>
+        <ul class="platform platform--list" data-solid>
+          <li>row one</li>
+          <li>row two</li>
+          <li>row three</li>
+        </ul>
+        <div class="platform platform--bounce" data-solid data-bounce="980"></div>
+        <div class="wall" data-solid></div>
+
+        <div class="pickup" data-pickup="feather" data-fact="dialup-1" aria-label="Memory feather">✦</div>
+        <div class="hazard" data-hazard data-damage="10" aria-label="Hazard"></div>
+        <div class="trigger" data-trigger="debug-goal" aria-label="Goal trigger">GOAL</div>
+      </section>
+    </div>
   </main>
 
   <div id="hud" aria-live="polite"></div>

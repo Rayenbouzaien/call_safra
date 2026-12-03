@@ -107,7 +107,7 @@ register(name, {
 
 ## Roadmap
 
-### Step 1 — Boot + owl (this step)
+### Step 1 — Boot + owl
 
 - [x] `index.html`, `css/base.css`, `js/config.js`, `js/main.js`, `assets/owl.svg`.
 - [x] Fixed 1/60 loop with rAF, dt clamp, pause-safe timing.
@@ -117,10 +117,10 @@ register(name, {
 
 ### Step 2 — Collisions + camera + debug
 
-- Build `bus.js`, `collisions.js`, `camera.js`, debug overlay.
-- AABB vs tagged elements in mounted chapters; axis-separated; one-way/bounce; hazard/pickup/trigger events.
-- Camera deadzone/clamping; cached rects; fall-out respawn.
-- Done when owl lands on `<div>/<p>/<ul>`, bumps walls, collects pickups, takes hazards, and `?debug` shows outlines + FPS.
+- [x] Build `bus.js`, `collisions.js`, `camera.js`, debug overlay.
+- [x] AABB vs tagged elements in mounted chapters; axis-separated; one-way/bounce; hazard/pickup/trigger events.
+- [x] Camera deadzone/clamping; cached rects; fall-out respawn.
+- [x] Done when owl lands on `<div>/<p>/<ul>`, bumps walls, collects pickups, takes hazards, and `?debug` shows outlines + FPS.
 
 ### Step 3 — State + HUD + chapter loader
 
