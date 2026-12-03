@@ -7,6 +7,7 @@
   --story-card: rgb(10 17 32 / 0.9);
 }
 
+body[data-era="2006"],
 body[data-era="dial-up"] {
   --story-accent: #f4d35e;
   --story-glow: rgb(244 211 94 / 0.18);

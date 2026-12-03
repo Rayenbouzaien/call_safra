@@ -57,7 +57,7 @@ keeps the mood/beak ids stable, and docks above the timeline. Leave
 ```js
 export default {
   year: "2006",
-  era: "dial-up",
+  era: "2006",
   intro: ["...", "..."],
   mount(root, ctx) {},
   onComplete(result, ctx) {},
@@ -96,15 +96,16 @@ ctx.complete({
 });
 ```
 
-`state.memory` is the rewind budget. `card` is the memory-card payload, so they
-never collide. The manager applies state, emits `sceneComplete`, calls
+`state.memory` is Hoot's recovered-memory total: it starts at 90, grows with
+scene scores, and clamps to 0–100. `card` is the memory-card payload, so the
+two never collide. The manager applies state, emits `sceneComplete`, calls
 `onComplete`, runs the transition, and mounts the next scene.
 
 ## Timeline registry
 
 ```js
 export const timeline = [
-  { year: "2006", era: "dial-up", label: "2006", eraLabel: "Dial-up" },
+  { year: "2006", era: "2006", label: "2006", eraLabel: "Dial-up" },
   // ...
 ];
 
@@ -113,16 +114,17 @@ export const scenes = [ch2006, ch2020];
 
 Timeline order is fixed even if a scene is not written yet. Registered scenes
 are playable; unregistered entries show a locked-memory view with a return
-button. Era slugs: `dial-up`, `broadband`, `social`, `feed`, `pandemic`,
-`scroll`, `future`.
+button. Era slugs: `2006`, `broadband`, `social`, `feed`, `pandemic`,
+`scroll`, `future`. The 2006 slug matches the scene contract and scopes the
+Windows XP stylesheet (`css/scene-2006.css`).
 
 ## State
 
 ```js
 {
-  era: "dial-up", year: "2006",
+  era: "2006", year: "2006",
   trust: 50, health: 100, truth: 50, planet: 50,
-  feathers: [], flags: {}, memory: 100
+  feathers: [], flags: {}, memory: 90
 }
 ```
 
@@ -131,10 +133,11 @@ All writes go through `setState`, which emits `stateChange`.
 
 ## Bus events
 
-Implemented now: `sceneEnter`, `sceneExit`, `sceneComplete`, `stateChange`.
+Implemented now: `sceneEnter`, `sceneExit`, `sceneComplete`, `stateChange`,
+`pinguClick`.
 
 Reserved for later steps: `memoryCard`, `rewindStart`, `rewindEnd`, `win`,
-`gameOver`, `pingu:hint` (DOM event from Pingu).
+`gameOver`. Pingu also emits the DOM event `pingu:click`.
 
 ## Build order
 
@@ -154,18 +157,31 @@ Reserved for later steps: `memoryCard`, `rewindStart`, `rewindEnd`, `win`,
 - [x] Pingu: `assets/pingu.svg` inlined by `js/ui/pingu.js`; `setMood`, `say`,
       `pulse`; click emits bus `pinguClick`; docked bottom-right above the
       timeline; `pingu-test.html` covers every mood.
-- Typed narration with skip/reveal, `aria-live`, and reduced-motion support.
-- Memory card component fed by `result.card`; visible after completion.
-- Mood mapping from state and scene events, plus the hint response to
-  `pinguClick`.
-- Done when narration, card, and Pingu all respond to a completed scene.
+- [x] Typed narration with skip/reveal, `aria-live`, and reduced-motion support
+      (owned by the 2006 scene for now).
+- [x] Visible memory card with three facts and source lines, shown before the
+      scene completes.
+- [x] Mood mapping from scene events and the hint response to `pinguClick`.
+- [x] Done when narration, card, and Pingu all respond to a completed scene.
 
 ### Step 3 — 2006 reference scene
 
-- Pop-up triage vs progress bar: close/keep pop-ups, win by reaching the signal,
-  fail by losing the connection; failure changes trust/flags.
-- Feather pickup, memory card, and goal trigger.
-- Done when 2006 is playable end-to-end, including one fail path and retry.
+- [x] Typewriter Hoot intro (Skip/Reveal/Connect), then a 35-second dial-up
+      connection bar with three live status stages.
+- [x] Pop-up triage: fake ads spawn every 1.5–3s, trap on body click, and close
+      safely only with the tiny `×`. Real blue system dialogs pause progress
+      after 4 seconds until Retry.
+- [x] `checkbox` permanently suppresses an ad type, `meter` tracks three virus
+      strikes, `ul`/`li` mirrors the download queue, `span` blinks NEW! labels,
+      and the `range` slider drives generated WebAudio modem noise.
+- [x] Crash screen applies trust −10; Reboot restarts cleanly and closes the
+      previous audio context. Win scores virus margin and time, adds
+      memory/trust/truth, and shows the three-fact card before the 2008 roll.
+- [x] Pingu reacts to milestones, traps, high virus, pause, win, and fail, and
+      gives a situational hint when clicked.
+- [x] `?debug` adds Force win / Force fail controls.
+- [x] Done when 2006 is playable end-to-end, including win, fail, retry, and
+      unmount cleanup.
 
 ### Step 4 — 2020 hero scene
 

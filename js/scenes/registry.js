@@ -5,7 +5,7 @@ import ch2006 from "./ch2006.js";
  * exists, so the player can see that the memory is locked, not missing.
  */
 export const timeline = [
-  { year: "2006", era: "dial-up", label: "2006", eraLabel: "Dial-up" },
+  { year: "2006", era: "2006", label: "2006", eraLabel: "Dial-up" },
   { year: "2008", era: "broadband", label: "2008", eraLabel: "Broadband" },
   { year: "2012", era: "social", label: "2012–15", eraLabel: "Social" },
   { year: "2016", era: "feed", label: "2016", eraLabel: "Feed" },

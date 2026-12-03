@@ -14,6 +14,13 @@ const MOOD_SET = new Set(PINGU_MOODS);
 const DEFAULT_MOOD = "happy";
 const DEFAULT_SRC = "./assets/pingu.svg";
 
+let activePingu = null;
+
+/** The currently mounted mascot, for scenes that need setMood/say/pulse. */
+export function getPingu() {
+  return activePingu;
+}
+
 function prefersReducedMotion() {
   return (
     typeof window.matchMedia === "function" &&
@@ -152,17 +159,7 @@ export function mountPingu({
       return null;
     });
 
-  function destroy() {
-    destroyed = true;
-    controller.abort();
-    window.clearTimeout(sayTimer);
-    button.removeEventListener("click", handleClick);
-    wrap.remove();
-    slot.replaceChildren();
-    delete slot.dataset.pingu;
-  }
-
-  return {
+  const facade = {
     ready,
     setMood,
     say,
@@ -178,4 +175,20 @@ export function mountPingu({
       return button;
     },
   };
+
+  function destroy() {
+    destroyed = true;
+    controller.abort();
+    window.clearTimeout(sayTimer);
+    button.removeEventListener("click", handleClick);
+    wrap.remove();
+    slot.replaceChildren();
+    delete slot.dataset.pingu;
+    if (activePingu === facade) activePingu = null;
+    if (window.Pingu === facade) delete window.Pingu;
+  }
+
+  activePingu = facade;
+  window.Pingu = facade;
+  return facade;
 }

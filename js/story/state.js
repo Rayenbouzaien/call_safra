@@ -1,7 +1,7 @@
 const NUMERIC_KEYS = new Set(["trust", "health", "truth", "planet", "memory"]);
 
 export const INITIAL_STATE = Object.freeze({
-  era: "dial-up",
+  era: "2006",
   year: "2006",
   trust: 50,
   health: 100,
@@ -9,7 +9,7 @@ export const INITIAL_STATE = Object.freeze({
   planet: 50,
   feathers: Object.freeze([]),
   flags: Object.freeze({}),
-  memory: 100,
+  memory: 90,
 });
 
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
