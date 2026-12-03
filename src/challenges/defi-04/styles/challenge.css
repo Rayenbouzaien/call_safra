@@ -1,0 +1,42 @@
+/* All selectors are scoped to .challenge--defi-04 to prevent cross-challenge leakage. */
+.challenge--defi-04 {
+  --challenge-accent: var(--color-accent);
+  min-height: 100vh;
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+  color: #edf2f7;
+  background:
+    radial-gradient(circle at 80% 18%, color-mix(in srgb, var(--challenge-accent) 18%, transparent), transparent 31rem),
+    linear-gradient(135deg, #101522, #151b2a 55%, #0d111b);
+}
+
+.challenge--defi-04 .challenge-app__header,
+.challenge--defi-04 .challenge-app__footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  color: rgba(237, 242, 247, 0.62);
+  font: 600 0.68rem/1.4 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.challenge--defi-04 .challenge-app__brand {
+  color: #fff;
+  font: 800 0.9rem/1 var(--font-display);
+  letter-spacing: 0.05em;
+}
+.challenge--defi-04 .challenge-app__brand span { color: var(--challenge-accent); }
+.challenge--defi-04 .challenge-app__main { width: min(100%, 760px); margin: clamp(4rem, 12vh, 8rem) auto; }
+.challenge--defi-04 .challenge-app__eyebrow { color: var(--challenge-accent); font: 700 0.72rem/1.5 var(--font-mono); letter-spacing: 0.16em; }
+.challenge--defi-04 h1 { margin: 1rem 0; font: 800 clamp(2.6rem, 7vw, 5.6rem)/0.98 var(--font-display); letter-spacing: -0.06em; }
+.challenge--defi-04 .challenge-app__description { max-width: 620px; color: rgba(237, 242, 247, 0.7); font-size: 1.05rem; line-height: 1.8; }
+.challenge--defi-04 .challenge-app__status { display: flex; gap: 1rem; align-items: flex-start; margin: 2.5rem 0; padding: 1.25rem; border: 1px solid rgba(255, 255, 255, 0.13); background: rgba(255, 255, 255, 0.045); }
+.challenge--defi-04 .challenge-app__status-dot { width: 0.65rem; height: 0.65rem; flex: 0 0 auto; margin-top: 0.35rem; border-radius: 50%; background: var(--challenge-accent); box-shadow: 0 0 1rem var(--challenge-accent); }
+.challenge--defi-04 .challenge-app__status p { margin: 0.45rem 0 0; color: rgba(237, 242, 247, 0.6); font-size: 0.9rem; }
+.challenge--defi-04 .challenge-app__exit { display: inline-flex; margin-top: 0.5rem; color: #fff; font-weight: 700; }
+.challenge--defi-04 .challenge-app__footer { padding-top: 1.5rem; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+@media (max-width: 600px) {
+  .challenge--defi-04 .challenge-app__header,
+  .challenge--defi-04 .challenge-app__footer { align-items: flex-start; flex-direction: column; }
+}

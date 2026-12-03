@@ -1,0 +1,12 @@
+{
+  "name": "nuit-de-info-2026-time-capsule",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Vanilla HTML, CSS and JavaScript time-capsule experience for Nuit de l'Info 2026.",
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs",
+    "start": "node scripts/dev-server.mjs",
+    "check": "node scripts/check-project.mjs"
+  }
+}

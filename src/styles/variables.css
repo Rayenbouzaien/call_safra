@@ -1,0 +1,26 @@
+:root {
+  color-scheme: dark;
+  --font-display: "Arial Black", "Trebuchet MS", sans-serif;
+  --font-body: "Segoe UI", Arial, sans-serif;
+  --font-mono: "Consolas", "SFMono-Regular", monospace;
+
+  --color-bg: #0d121e;
+  --color-surface: #151d2b;
+  --color-surface-raised: #1b2637;
+  --color-text: #edf2f7;
+  --color-muted: #9aa8ba;
+  --color-accent: #9df6d1;
+  --color-accent-2: #70c5f4;
+  --color-line: rgba(237, 242, 247, 0.16);
+  --color-glow: rgba(157, 246, 209, 0.18);
+
+  --content-width: 1180px;
+  --page-gutter: clamp(1.25rem, 5vw, 5rem);
+  --radius-sm: 0.45rem;
+  --radius-md: 0.9rem;
+  --radius-lg: 1.4rem;
+  --shadow-soft: 0 1.5rem 5rem rgba(0, 0, 0, 0.22);
+  --motion-fast: 180ms;
+  --motion-medium: 360ms;
+  --motion-slow: 700ms;
+}
