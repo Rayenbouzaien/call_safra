@@ -25,16 +25,16 @@ runtime.
 
 ## Ownership
 
-Agent owns: `index.html`, `css/base.css`, `css/story.css`, `js/main.js`,
-`js/story/*`, `js/scenes/registry.js`, scene modules, future HUD/memory-card
-components, `assets/owl.svg`, debug mode.
+Agent owns: `index.html`, `css/base.css`, `css/story.css`, `css/pingu.css`,
+`js/main.js`, `js/story/*`, `js/ui/pingu.js`, `js/scenes/registry.js`, scene
+modules, future HUD/memory-card components, `assets/owl.svg`,
+`assets/pingu.svg`, debug mode.
 
-Human owns: `assets/pingu.svg`, `js/ui/pingu.js`, `data/story.json`,
-`css/eras.css`, chapter copy/facts.
+Human owns: `data/story.json`, `css/eras.css`, chapter copy/facts.
 
-Do not edit human-owned files. Use `window.Pingu` with graceful fallbacks and
-leave `// TODO(human):` comments at the seams. Empty stubs are fine until the
-human delivers them.
+Pingu is integrated: `js/ui/pingu.js` fetches and inlines `assets/pingu.svg`,
+keeps the mood/beak ids stable, and docks above the timeline. Leave
+`// TODO(human):` comments only at seams that still wait on human data.
 
 ## Scene architecture
 
@@ -151,10 +151,13 @@ Reserved for later steps: `memoryCard`, `rewindStart`, `rewindEnd`, `win`,
 
 ### Step 2 — Story text + memory card + Pingu
 
+- [x] Pingu: `assets/pingu.svg` inlined by `js/ui/pingu.js`; `setMood`, `say`,
+      `pulse`; click emits bus `pinguClick`; docked bottom-right above the
+      timeline; `pingu-test.html` covers every mood.
 - Typed narration with skip/reveal, `aria-live`, and reduced-motion support.
 - Memory card component fed by `result.card`; visible after completion.
-- `window.Pingu` fallback adapter: `setMood`, `say`, `pulse`; click dispatches
-  `pingu:hint`; mood maps from state.
+- Mood mapping from state and scene events, plus the hint response to
+  `pinguClick`.
 - Done when narration, card, and Pingu all respond to a completed scene.
 
 ### Step 3 — 2006 reference scene

@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18">
+  <title>Pingu mood test · Hoot</title>
+  <link rel="stylesheet" href="./css/pingu.css">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #e9eefc;
+      --muted: #9aa8c7;
+      --story-accent: #f4d35e;
+      --story-line: rgb(255 255 255 / 0.14);
+      --story-soft: rgb(244 211 94 / 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: clamp(20px, 5vw, 56px);
+      background:
+        radial-gradient(circle at 50% 0%, rgb(244 211 94 / 0.13), transparent 48%),
+        linear-gradient(180deg, #0a1222, #05070d);
+      color: var(--ink);
+      font: 15px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    main {
+      width: min(720px, 100%);
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 4vw, 40px);
+      letter-spacing: -0.04em;
+    }
+
+    .lede {
+      max-width: 58ch;
+      margin: 0 0 28px;
+      color: var(--muted);
+    }
+
+    /* Keep the test preview large and centered instead of docked. */
+    body.pingu-test #pingu-slot {
+      position: relative;
+      inset: auto;
+      width: min(240px, 70vw);
+      margin: 0 auto 18px;
+      opacity: 1;
+    }
+
+    body.pingu-test .pingu-bubble {
+      right: auto;
+      bottom: calc(100% + 10px);
+      left: 50%;
+      max-width: 220px;
+      border-radius: 12px 12px 12px 2px;
+      text-align: center;
+      transform: translate(-50%, 6px) scale(0.98);
+      transform-origin: center bottom;
+    }
+
+    body.pingu-test .pingu-bubble.is-visible {
+      transform: translate(-50%, 0);
+    }
+
+    .status {
+      min-height: 1.6em;
+      margin: 0 0 18px;
+      color: var(--story-accent);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .moods {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(98px, 1fr));
+      gap: 8px;
+      margin: 0 0 18px;
+    }
+
+    button {
+      padding: 9px 12px;
+      border: 1px solid var(--story-line);
+      border-radius: 8px;
+      background: rgb(255 255 255 / 0.035);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      text-transform: capitalize;
+      cursor: pointer;
+      transition:
+        border-color 150ms ease,
+        background-color 150ms ease;
+    }
+
+    button:hover {
+      border-color: var(--story-accent);
+      background: var(--story-soft);
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--story-accent);
+      outline-offset: 3px;
+    }
+
+    button[aria-pressed="true"] {
+      border-color: var(--story-accent);
+      background: var(--story-soft);
+      color: var(--story-accent);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 16px;
+      border-top: 1px solid var(--story-line);
+    }
+
+    .log {
+      min-height: 3em;
+      margin: 18px 0 0;
+      padding: 10px 12px;
+      border: 1px dashed var(--story-line);
+      border-radius: 8px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+    }
+
+    .contract {
+      color: var(--muted);
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body class="pingu-test">
+  <main>
+    <h1>Pingu mood test</h1>
+    <p class="lede">
+      One button per mood. The artwork is fetched from
+      <code>./assets/pingu.svg</code> and inlined by
+      <code>js/ui/pingu.js</code>, so these buttons exercise the same
+      <code>#pingu[data-mood]</code> selectors as the story.
+    </p>
+
+    <div id="pingu-slot"></div>
+    <p id="mood-status" class="status" role="status" aria-live="polite">
+      Loading Pingu…
+    </p>
+
+    <div class="moods" role="group" aria-label="Pingu moods">
+      <button type="button" data-mood="happy">happy</button>
+      <button type="button" data-mood="sad">sad</button>
+      <button type="button" data-mood="angry">angry</button>
+      <button type="button" data-mood="scared">scared</button>
+      <button type="button" data-mood="surprised">surprised</button>
+      <button type="button" data-mood="sleeping">sleeping</button>
+    </div>
+
+    <div class="actions">
+      <button type="button" data-action="say">Test say()</button>
+      <button type="button" data-action="pulse">Test pulse()</button>
+      <button type="button" data-action="reset">Back to happy</button>
+    </div>
+
+    <p id="event-log" class="log" aria-live="polite">
+      Click Pingu to emit the bus event.
+    </p>
+    <p id="contract-status" class="contract" aria-live="polite"></p>
+  </main>
+
+  <script type="module">
+    import { bus } from "./js/engine/bus.js";
+    import { mountPingu, PINGU_MOODS } from "./js/ui/pingu.js";
+
+    const pingu = mountPingu({
+      slot: document.querySelector("#pingu-slot"),
+      bus,
+    });
+
+    const status = document.querySelector("#mood-status");
+    const log = document.querySelector("#event-log");
+    const contract = document.querySelector("#contract-status");
+    const moodButtons = [...document.querySelectorAll("button[data-mood]")];
+
+    function select(mood) {
+      pingu.setMood(mood);
+      pingu.pulse();
+      status.textContent = `Mood: ${pingu.mood}`;
+      for (const button of moodButtons) {
+        button.setAttribute("aria-pressed", String(button.dataset.mood === pingu.mood));
+      }
+    }
+
+    for (const button of moodButtons) {
+      button.addEventListener("click", () => {
+        const mood = button.dataset.mood;
+        select(mood);
+        pingu.say(`This is my ${mood} face.`);
+      });
+    }
+
+    document.querySelector('[data-action="say"]').addEventListener("click", () => {
+      pingu.say("I remember the feeling even when I forget the words.");
+    });
+
+    document.querySelector('[data-action="pulse"]').addEventListener("click", () => {
+      pingu.pulse();
+    });
+
+    document.querySelector('[data-action="reset"]').addEventListener("click", () => {
+      select("happy");
+      pingu.say("Back to happy.");
+    });
+
+    bus.on("pinguClick", ({ mood }) => {
+      log.textContent = `bus "pinguClick" received → mood: ${mood}`;
+    });
+
+    pingu.ready.then((svg) => {
+      if (!svg) {
+        status.textContent = "Pingu failed to load. Check the console and server.";
+        return;
+      }
+
+      const required = [
+        "body",
+        "eyes-happy",
+        "eyes-sad",
+        "eyes-angry",
+        "eyes-scared",
+        "eyes-surprised",
+        "eyes-sleeping",
+        "beak-closed",
+        "beak-open",
+      ];
+      const missing = required.filter(
+        (id) => !svg.querySelector(`[id="${id}"]`),
+      );
+
+      contract.textContent = missing.length
+        ? `Missing contract ids: ${missing.join(", ")}`
+        : `Contract ids: ${required.length}/${required.length} present · moods: ${PINGU_MOODS.join(", ")}`;
+
+      select("happy");
+      status.textContent = "Pingu loaded. Choose a mood.";
+      pingu.say("Click a mood button. Then click me.", 5000);
+    });
+  </script>
+</body>
+</html>

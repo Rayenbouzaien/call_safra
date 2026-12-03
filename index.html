@@ -8,6 +8,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23102036'/%3E%3Ccircle cx='22' cy='28' r='9' fill='%23f4d35e'/%3E%3Ccircle cx='42' cy='28' r='9' fill='%23f4d35e'/%3E%3Ccircle cx='22' cy='28' r='4' fill='%230b1020'/%3E%3Ccircle cx='42' cy='28' r='4' fill='%230b1020'/%3E%3Cpath d='M32 34l7 8-7 5-7-5z' fill='%23f4a261'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./css/base.css">
   <link rel="stylesheet" href="./css/story.css">
+  <link rel="stylesheet" href="./css/pingu.css">
   <!-- TODO(human): link ./css/eras.css here once the era stylesheet is delivered. -->
 </head>
 <body data-era="dial-up" data-year="2006">
@@ -43,8 +44,8 @@
     </footer>
   </main>
 
-  <div id="pingu-slot" aria-hidden="true">
-    <!-- TODO(human): js/ui/pingu.js mounts Pingu here. -->
+  <div id="pingu-slot">
+    <!-- js/ui/pingu.js fetches and inlines assets/pingu.svg here. -->
   </div>
 
   <div id="announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>

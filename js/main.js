@@ -2,6 +2,7 @@ import { bus } from "./engine/bus.js";
 import { createState } from "./story/state.js";
 import { createTransition } from "./story/transition.js";
 import { createSceneManager } from "./story/manager.js";
+import { mountPingu } from "./ui/pingu.js";
 import { scenes, timeline } from "./scenes/registry.js";
 
 const root = document.querySelector("#scene-root");
@@ -17,6 +18,10 @@ if (!root || !overlay || !yearEl || !eraEl || !timelineEl || !announcer) {
 }
 
 const state = createState();
+const pingu = mountPingu({
+  slot: document.querySelector("#pingu-slot"),
+  bus,
+});
 const transition = createTransition({ overlay });
 const manager = createSceneManager({
   root,
@@ -35,7 +40,7 @@ const manager = createSceneManager({
 manager.start();
 
 if (new URLSearchParams(window.location.search).has("debug")) {
-  window.__hoot = { state, manager, transition, timeline, scenes, bus };
+  window.__hoot = { state, manager, pingu, transition, timeline, scenes, bus };
 }
 
 window.addEventListener("pagehide", () => manager.destroy());

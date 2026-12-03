@@ -507,11 +507,6 @@ body {
   }
 }
 
-#pingu-slot {
-  right: clamp(14px, 3vw, 30px);
-  bottom: clamp(64px, 10vh, 96px);
-}
-
 @media (max-width: 640px) {
   .story-bar {
     gap: 8px;
