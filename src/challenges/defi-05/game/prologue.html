@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prologue — La ville déchue</title>
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  #stage { position: relative; width: 1280px; height: 720px; overflow: hidden; background: #000;
+           font-family: Consolas, "Courier New", monospace; color: #f1e3cf; }
+  #c { position: absolute; inset: 0; width: 1280px; height: 720px; display: block; }
+  .layer { position: absolute; inset: 0; pointer-events: none; }
+  #vignette { background: radial-gradient(ellipse at center, rgba(0,0,0,0) 42%, rgba(0,0,0,.8) 100%); }
+  #grain { opacity: .05; }
+  .bar { position: absolute; left: 0; right: 0; height: 56px; background: #000; }
+  #barT { top: 0; } #barB { bottom: 0; }
+  #loc { position: absolute; top: 74px; left: 48px; font-size: 13px; letter-spacing: 3px; color: #d9b98c;
+         border-left: 3px solid #d9925a; padding: 4px 12px; background: rgba(10,6,4,.55); opacity: 0; }
+  #loc b { display: block; font-size: 18px; color: #fff3e0; letter-spacing: 2px; }
+  #title { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+           opacity: 0; text-align: center; }
+  #title .k { font-size: 14px; letter-spacing: 8px; color: #d9925a; }
+  #title .h { font-family: Georgia, serif; font-size: 54px; color: #fff1dc; margin-top: 10px; letter-spacing: 2px; }
+  #title .s { font-size: 13px; letter-spacing: 4px; color: #8f7b66; margin-top: 14px; }
+  /* narrator: a cinematic caption, no box */
+  #cap { position: absolute; left: 50%; bottom: 82px; transform: translateX(-50%); width: 960px; padding: 22px 40px 26px;
+         box-sizing: border-box; text-align: center; opacity: 0;
+         background: radial-gradient(ellipse at center, rgba(8,5,3,.72) 0%, rgba(8,5,3,.5) 55%, rgba(8,5,3,0) 78%); }
+  #capText { font-family: Georgia, serif; font-style: italic; font-size: 26px; line-height: 1.5; color: #f3e6d0;
+             text-shadow: 0 2px 10px rgba(0,0,0,.95), 0 0 2px rgba(0,0,0,.9); white-space: pre-wrap; }
+  #cap.em #capText { font-style: normal; font-size: 34px; color: #fff1dc; letter-spacing: 1px; }
+  /* "press Enter" prompt: one for every wait (quote, narration, year card), in the bottom letterbox bar */
+  #next { position: absolute; left: 50%; bottom: 13px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px;
+          font-size: 17px; letter-spacing: 4px; color: #f3e6d0; opacity: 0; white-space: nowrap; pointer-events: none;
+          text-shadow: 0 0 10px rgba(0,0,0,.9); }
+  #next .key { display: inline-block; padding: 3px 12px 4px; border: 2px solid #f0a868; border-radius: 6px; letter-spacing: 2px;
+               font-weight: bold; color: #1a0f08; background: #f0a868; box-shadow: 0 3px 0 #9a5f2e, 0 0 18px rgba(240,168,104,.55); }
+  /* "The year is 2046" */
+  #year { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0;
+          background: radial-gradient(ellipse at center, rgba(0,0,0,.55), rgba(0,0,0,.25) 60%, rgba(0,0,0,0)); }
+  #year .k { font-size: 15px; letter-spacing: 10px; color: #d9b98c; }
+  #year .n { font-family: Georgia, serif; font-size: 120px; color: #fff1dc; letter-spacing: 18px; margin-top: 6px;
+             text-shadow: 0 0 40px rgba(255,190,120,.35), 0 4px 18px rgba(0,0,0,.9); }
+  /* the opening quote, on black, above the fade */
+  #quote { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+           text-align: center; opacity: 0; pointer-events: none; }
+  #quoteText { width: 820px; font-family: Georgia, serif; font-style: italic; font-size: 34px; line-height: 1.5; color: #f3e6d0;
+               min-height: 102px; }
+  #quoteText::before { content: '“'; } #quoteText::after { content: '”'; }
+  #quoteBy { margin-top: 22px; font-size: 14px; letter-spacing: 6px; color: #d9925a; text-transform: uppercase; opacity: 0; }
+  #fade { background: #000; opacity: 1; }
+  #cap, #loc, #year { pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" width="1280" height="720"></canvas>
+  <canvas id="grain" class="layer" width="640" height="360" style="width:1280px;height:720px"></canvas>
+  <div id="vignette" class="layer"></div>
+  <div id="loc"></div>
+  <div id="cap"><div id="capText"></div></div>
+  <div id="year"><div class="k">NOUS SOMMES EN</div><div class="n" id="yearN">2046</div></div>
+  <div class="bar" id="barT"></div><div class="bar" id="barB"></div>
+  <div id="title" class="layer">
+    <div class="k">PROLOGUE</div>
+    <div class="h">Ce que le monde a laissé derrière lui</div>
+    <div class="s">CYBER ESCAPE · MUSÉE DE LA CIVILISATION</div>
+  </div>
+  <div id="fade" class="layer"></div>
+  <div id="quote"><div id="quoteText"></div><div id="quoteBy"></div></div>
+  <div id="next">APPUIE SUR <span class="key">ENTRÉE ↵</span> POUR CONTINUER</div>
+</div>
+<script type="module" src="./fullscreen.js"></script>
+<script type="module" src="./prologue.js"></script>
+</body>
+</html>

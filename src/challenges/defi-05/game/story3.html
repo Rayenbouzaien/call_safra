@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scène 3 — Le chemin du retour</title>
+<link rel="stylesheet" href="vendor/xterm.css">
+<script type="importmap">{ "imports": {
+  "@xterm/xterm": "./vendor/xterm.js",
+  "@xterm/addon-fit": "./vendor/addon-fit.js"
+} }</script>
+<!-- Scene 03 · The Way Back (scenes/03-the-way-back.md). Everything happens in Nour's deck terminal:
+     beats A–E (terminal/scene3.js) → Challenge 03 (terminal/net-panel.js) → beat F → end card → the capsule site.
+     ?from=challenge skips the title card and the intro (straight to the challenge). -->
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; height: 100%; }
+  body { display: flex; align-items: center; justify-content: center; }
+  #stage { position: relative; width: 1280px; height: 720px; flex: none; overflow: hidden; background: #000;
+           font-family: Consolas, "Courier New", monospace; color: #f1e3cf; }
+  .layer { position: absolute; inset: 0; pointer-events: none; }
+  /* the vault, behind the deck: plug_in_the_flash.jpg, dark and soft */
+  #bg { background: url(assets/imq2/plug_in_the_flash.jpg) center / cover; filter: brightness(.22) saturate(.7) blur(2px); transform: scale(1.04); }
+  #vignette { background: radial-gradient(ellipse at 40% 45%, rgba(0,0,0,0) 35%, rgba(0,0,0,.85) 100%); }
+  #caption { position: absolute; left: 12px; right: 290px; bottom: 26px; text-align: center; font-size: 12px; letter-spacing: 4px;
+             color: #5f7f72; transition: opacity .3s; }
+  #stage.talking #caption { opacity: 0; }
+
+  /* ---- title card ---- */
+  #title { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; z-index: 40;
+           background: rgba(0,0,0,.72); opacity: 0; transition: opacity .9s; pointer-events: none; }
+  #title.show { opacity: 1; pointer-events: auto; cursor: pointer; }
+  #title .k { font-size: 14px; letter-spacing: 8px; color: #d9925a; }
+  #title .h { font-family: Georgia, serif; font-size: 58px; color: #fff1dc; margin-top: 10px; letter-spacing: 2px; }
+  #title .s { font-size: 13px; letter-spacing: 4px; color: #8f7b66; margin-top: 14px; }
+  #title .go { margin-top: 54px; display: flex; align-items: center; gap: 12px; font-size: 15px; letter-spacing: 4px; color: #f3e6d0;
+               opacity: 0; transition: opacity .6s; }
+  #title.ready .go { opacity: 1; animation: nxpulse 1.6s ease-in-out infinite; }
+  .key { display: inline-block; padding: 4px 12px 5px; border-radius: 6px; font-weight: bold; letter-spacing: 2px; font-size: 14px;
+         color: #1a0f08; background: #d9925a; box-shadow: 0 3px 0 #8a5328, 0 0 16px rgba(217,146,90,.55); }
+
+  /* ---- terminal (same look as Scene 02), left part of the stage ---- */
+  #term-wrap { position: absolute; left: 502px; top: 292px; width: 980px; height: 560px; display: none; flex-direction: column;
+               transform: translate(-50%, -50%) scale(.96); opacity: 0; transition: opacity .35s, transform .35s;
+               background: #070b09; border: 1px solid #3c5a4f; border-radius: 8px; overflow: hidden;
+               box-shadow: 0 0 0 1px #000, 0 20px 60px rgba(0,0,0,.8), 0 0 50px rgba(90,230,140,.14); }
+  #term-wrap.open { display: flex; }
+  #term-wrap.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .term-head { display: flex; align-items: center; gap: 8px; padding: 9px 14px; background: #121a16;
+               border-bottom: 1px solid #23332c; font-size: 13px; color: #8fa89c; letter-spacing: 1px; }
+  .term-head .dot { width: 11px; height: 11px; border-radius: 50%; }
+  .term-head .r { background: #ff5f56; } .term-head .y { background: #ffbd2e; } .term-head .g { background: #27c93f; }
+  .term-head .title { flex: 1; text-align: center; }
+  .term-head .title b { color: #7ff0a6; font-weight: normal; }
+  .term-head .net { font-size: 11px; letter-spacing: 2px; color: #ff6f5e; }
+  #stage.online .term-head .net { color: #7ff0a6; }
+  .term-body { position: relative; flex: 1; min-height: 0; padding: 12px 16px; background: #070b09; }
+  .term-body .xterm { height: 100%; }
+  .term-body .xterm-viewport { background: #070b09 !important; }
+  .term-body::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 5;   /* CRT scanlines */
+                      background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px); }
+  #term-wrap.glitch { animation: tglitch .11s steps(2) infinite; }
+  @keyframes tglitch {
+    0%   { transform: translate(-50%, -50%) translate(4px, -2px) skewX(1.5deg);
+           filter: drop-shadow(-4px 0 rgba(255,60,110,.75)) drop-shadow(4px 0 rgba(120,200,255,.75)) brightness(1.25); }
+    50%  { transform: translate(-50%, -50%) translate(-5px, 2px);
+           filter: drop-shadow(5px 0 rgba(255,60,110,.6)) drop-shadow(-5px 0 rgba(120,200,255,.6)) hue-rotate(35deg) brightness(1.5); }
+    100% { transform: translate(-50%, -50%) translate(2px, 3px) skewX(-1deg); filter: contrast(1.6) brightness(.8); }
+  }
+  #term-wrap.glitch.cur { animation-name: tglitchcur; }
+  @keyframes tglitchcur {
+    0%   { transform: translate(-50%, -50%) translate(-4px, 2px) skewX(-1.5deg);
+           filter: drop-shadow(-4px 0 rgba(70,225,255,.8)) drop-shadow(4px 0 rgba(0,120,160,.7)) brightness(1.3); }
+    50%  { transform: translate(-50%, -50%) translate(5px, -2px); filter: drop-shadow(5px 0 rgba(70,225,255,.7)) hue-rotate(-20deg) brightness(1.5); }
+    100% { transform: translate(-50%, -50%) translate(-2px, -3px) skewX(1deg); filter: contrast(1.6) brightness(.8); }
+  }
+  /* help panel (terminal/help-panel.js) sits under this terminal, and hides while someone is talking */
+  #stage .hp-root { left: 502px; top: 584px; width: 980px; }
+  #stage.talking #term-wrap.open ~ .hp-root { display: none; }
+
+  /* ---- the Owl: its own column right of the terminal (the ledger needs the terminal's full width) ---- */
+  #owl { position: absolute; left: 1000px; top: 12px; width: 268px; height: 560px; display: none; z-index: 10; pointer-events: none; }
+  #owl.on { display: block; }
+  #owl-cv { position: absolute; left: 50%; bottom: 0; height: 392px; width: auto; transform: translateX(-50%);
+            filter: drop-shadow(0 0 18px rgba(120,190,255,.35)); }
+  #owl::before { content: ''; position: absolute; left: 10%; right: 10%; bottom: -6px; height: 26px; border-radius: 50%;
+                 background: radial-gradient(ellipse, rgba(120,190,255,.28), rgba(120,190,255,0) 70%); }
+  #owl::after { content: ''; position: absolute; inset: 0; pointer-events: none;     /* hologram scanlines */
+                background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px); }
+
+  /* ---- dialogue box: full width under the terminal (terminal/owl.js say()) ---- */
+  #owl-dlg { position: absolute; left: 12px; right: 12px; bottom: 14px; min-height: 104px; box-sizing: border-box; z-index: 20;
+             padding: 24px 26px 40px; display: none; cursor: pointer;
+             background: linear-gradient(180deg, rgba(8,14,22,.95), rgba(4,8,14,.97)); border: 1px solid rgba(170,210,255,.6);
+             border-radius: 4px; box-shadow: 0 10px 36px rgba(0,0,0,.7), 0 0 24px rgba(120,190,255,.15); }
+  #owl-dlg.on { display: block; }
+  #owl-dlg .who { position: absolute; top: -13px; left: 20px; font-size: 12px; letter-spacing: 3px; padding: 3px 11px;
+                  font-weight: bold; background: #c8e4ff; color: #06101a; }
+  #owl-dlg .txt { font-size: 20px; line-height: 1.45; white-space: pre-wrap; color: #f1e3cf; }
+  #owl-dlg .nx { position: absolute; right: 16px; bottom: 9px; display: flex; align-items: center; gap: 8px; opacity: 0;
+                 font-size: 11px; letter-spacing: 3px; color: #f1e3cf; white-space: nowrap; user-select: none; }
+  #owl-dlg .nx .key { padding: 3px 10px 4px; border-radius: 5px; font-size: 12px; color: #06101a; background: #c8e4ff;
+                      box-shadow: 0 3px 0 #6c8aa8, 0 0 14px rgba(170,210,255,.5); }
+  #owl-dlg:active .nx .key { transform: translateY(2px); box-shadow: 0 1px 0 #6c8aa8, 0 0 14px rgba(170,210,255,.5); }
+  #owl-dlg.ready .nx { opacity: 1; animation: nxpulse 1.6s ease-in-out infinite; }
+  @keyframes nxpulse { 50% { opacity: .6; } }
+  #owl-dlg.owl .txt { color: #d6ebff; text-shadow: 0 0 8px rgba(140,200,255,.6); letter-spacing: .5px; }
+  #owl-dlg.nour .who, #owl-dlg.nour .nx .key { background: #d9925a; color: #1a0f08; }
+  #owl-dlg.nour .nx .key { box-shadow: 0 3px 0 #8a5328, 0 0 14px rgba(217,146,90,.55); }
+  #owl-dlg.th .txt { color: #cdbba3; font-style: italic; }
+  #owl-dlg.cur { border-color: rgba(70,225,255,.6); }
+  #owl-dlg.cur .who, #owl-dlg.cur .nx .key { background: #46e1ff; color: #021014; }
+  #owl-dlg.cur .nx .key { box-shadow: 0 3px 0 #1d7f93, 0 0 14px rgba(70,225,255,.55); }
+  #owl-dlg.cur .txt { color: #b8f4ff; text-shadow: 0 0 8px rgba(70,225,255,.55); }
+  /* talking to the player, through the screen: warm white, brighter frame */
+  #owl-dlg.you { border-color: rgba(255,241,220,.85); box-shadow: 0 10px 36px rgba(0,0,0,.7), 0 0 34px rgba(255,230,190,.25); }
+  #owl-dlg.you .who, #owl-dlg.you .nx .key { background: #fff1dc; color: #1a0f08; }
+  #owl-dlg.you .nx .key { box-shadow: 0 3px 0 #a89a85, 0 0 14px rgba(255,241,220,.5); }
+  #owl-dlg.you .txt { color: #fff6e8; text-shadow: 0 0 10px rgba(255,230,190,.45); }
+
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg" class="layer"></div>
+  <div id="vignette" class="layer"></div>
+  <div id="caption">EXPOSITION 2041 · MUSEUM-LAN 10.20.41.0/24</div>
+
+  <div id="term-wrap">
+    <div class="term-head">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <span class="title"><b>nour@deck</b> · deck de récup · ~/2041</span>
+      <span class="net" id="net">eth0 DOWN</span>
+    </div>
+    <div class="term-body" id="term"></div>
+  </div>
+  <div id="owl"><canvas id="owl-cv" width="424" height="632"></canvas></div>
+  <div id="owl-dlg"><div class="who">CHOUETTE</div><div class="txt"></div><div class="nx">APPUIE SUR <span class="key">ENTRÉE ↵</span></div></div>
+
+  <div id="title" class="layer">
+    <div class="k">SCENE 03</div>
+    <div class="h">Le chemin du retour</div>
+    <div class="s">CYBER ESCAPE · EXPOSITION 2041 · 2091</div>
+    <div class="go">APPUIE SUR <span class="key">ENTRÉE ↵</span> POUR COMMENCER</div>
+  </div>
+</div>
+<script type="module" src="./fullscreen.js"></script>
+<script type="module" src="./story3.js"></script>
+</body>
+</html>
