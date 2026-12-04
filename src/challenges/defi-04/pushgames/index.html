@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salle de jeux 2046 · Tables de jeu</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script defer src="js/core.js"></script>
+</head>
+<body>
+  <div id="app-header" data-root="." data-page="Lobby"></div>
+
+  <main class="container">
+    <section class="lobby-hero">
+      <p class="inscription">Musée 2006–2046 &nbsp; / &nbsp; Aile des jeux</p>
+      <h1>Salle de jeux 2046</h1>
+      <p>Choisissez une table et découvrez les jeux de la salle.</p>
+    </section>
+
+    <section class="lobby-carousel" aria-label="Sélection des jeux" aria-roledescription="carrousel">
+      <div class="carousel-controls">
+        <p class="carousel-status" id="carousel-status" aria-live="polite"></p>
+        <button class="carousel-random" id="carousel-random" type="button">Choisir au hasard</button>
+      </div>
+      <div class="carousel-stage">
+        <button class="carousel-arrow carousel-arrow-prev" id="carousel-prev" type="button" aria-label="Jeux précédents">←</button>
+        <div class="carousel-viewport" id="carousel-viewport" tabindex="0" aria-label="Faites défiler les jeux">
+          <div class="lobby-grid" id="game-track">
+      <a href="games/roulette.html" class="game-card featured-card">
+        <img class="card-image" src="../assets/games/roulette.png" alt="" />
+        <h3>Roulette européenne</h3>
+        <p>Une roulette animée à 37 cases, avec une bille qui tourne autour du plateau.</p>
+        <span class="card-cta">Jouer à la roulette →</span>
+      </a>
+
+      <a href="games/dice.html" class="game-card">
+        <img class="card-image" src="../assets/games/dice.png" alt="" />
+        <h3>Dés</h3>
+        <p>Réglez la probabilité de réussite, puis lancez les dés au-dessus ou au-dessous de votre cible.</p>
+        <span class="card-cta">Lancer les dés →</span>
+      </a>
+
+      <a href="games/mines.html" class="game-card">
+        <img class="card-image" src="../assets/games/mines.png" alt="" />
+        <h3>Mines</h3>
+        <p>Ouvrez les cases pour trouver des gemmes et arrêtez-vous avant de toucher une mine.</p>
+        <span class="card-cta">Explorer la grille →</span>
+      </a>
+
+      <a href="games/coinflip.html" class="game-card">
+        <img class="card-image" src="../assets/games/coin.png" alt="" />
+        <h3>Pile ou face</h3>
+        <p>Choisissez un côté de la pièce et voyez lequel apparaît au lancer.</p>
+        <span class="card-cta">Lancer la pièce →</span>
+      </a>
+
+      <a href="games/slots.html" class="game-card">
+        <img class="card-image" src="../assets/games/slot.png" alt="" />
+        <h3>Machines à sous</h3>
+        <p>Faites tourner trois rouleaux et découvrez les combinaisons qui s’alignent.</p>
+        <span class="card-cta">Faire tourner →</span>
+      </a>
+
+      <a href="games/weaponfight.html" class="game-card featured-card">
+        <img class="card-image" src="../assets/games/ballfight.png" alt="" />
+        <h3>Arène des combattants</h3>
+        <p>Des combattants et leurs armes s’affrontent dans une arène au résultat imprévisible.</p>
+        <span class="card-cta">Entrer dans l’arène →</span>
+      </a>
+
+      <a href="games/plinko.html" class="game-card">
+        <img class="card-image" src="../assets/games/pinko.png" alt="" />
+        <h3>Plinko</h3>
+        <p>Lâchez une bille sur le plateau à chevilles et suivez sa descente jusqu’aux cases de résultat.</p>
+        <span class="card-cta">Lâcher une bille →</span>
+      </a>
+
+      <a href="games/marblerace.html" class="game-card">
+        <img class="card-image" src="../assets/games/marble.png" alt="" />
+        <h3>Course de billes</h3>
+        <p>Quatre billes traversent des lames, des bumpers et des accélérateurs jusqu’à l’arrivée.</p>
+        <span class="card-cta">Voir la course →</span>
+      </a>
+
+      <a href="games/sumoring.html" class="game-card">
+        <img class="card-image" src="../assets/games/sumo.png" alt="" />
+        <h3>Royale de sumo</h3>
+        <p>Les billes se poussent hors d’un cercle qui rétrécit. La dernière à rester dedans gagne.</p>
+        <span class="card-cta">Entrer dans le cercle →</span>
+      </a>
+
+      <a href="games/crash.html" class="game-card">
+        <img class="card-image" src="../assets/games/rocket.png" alt="" />
+        <h3>Crash de fusée</h3>
+        <p>Suivez le multiplicateur qui grimpe et récupérez votre mise avant l’arrêt de la fusée.</p>
+        <span class="card-cta">Lancer la fusée →</span>
+      </a>
+          </div>
+        </div>
+        <button class="carousel-arrow carousel-arrow-next" id="carousel-next" type="button" aria-label="Jeux suivants">→</button>
+      </div>
+    </section>
+  </main>
+  <script src="js/minerve.js" data-hint="Vous commencez avec 1 000 pièces virtuelles. Choisissez une table et consultez les règles avant de jouer."></script>
+  <script defer src="js/lobby-carousel.js"></script>
+</body>
+</html>

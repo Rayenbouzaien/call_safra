@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salle de jeux 2046 — Crash de fusée</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <script defer src="../js/core.js"></script>
+  <script defer src="../js/games/crash.js"></script>
+</head>
+<body>
+  <div id="app-header" data-root=".." data-page="Crash"></div>
+
+  <main class="container">
+    <div class="panel-header">
+      <h2>Crash de fusée</h2>
+    </div>
+    <div class="game-layout">
+      <div class="controls-card">
+        <div class="form-group">
+          <label for="crash-bet">Mise suivante</label>
+          <div class="wager-row">
+            <input id="crash-bet" class="house-wager" type="number" readonly />
+            <button type="button" class="btn-secondary change-wager">Mise aléatoire</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="crash-auto">Retrait automatique (facultatif, ex. 2,00)</label>
+          <input type="number" id="crash-auto" placeholder="Désactivé" min="1.01" step="0.1" />
+        </div>
+        <button id="crash-launch-btn" class="btn-play"> Lancer la fusée</button>
+        <button id="crash-cashout-btn" class="btn-cashout hidden">Récupérer le gain</button>
+      </div>
+
+      <div class="stage-card center-stage">
+        <canvas id="crash-canvas" width="520" height="320"></canvas>
+        <div id="crash-history" class="plinko-history"></div>
+        <div id="crash-result" class="result-banner">Lancez la fusée et récupérez votre mise avant son arrêt.</div>
+      </div>
+    </div>
+  </main>
+<script src="../js/minerve.js" data-hint="Le multiplicateur augmente après le départ. Récupérez vos gains pendant le vol de la fusée."></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salle de jeux 2046 — Course de billes</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <script defer src="../js/core.js"></script>
+  <script defer src="../js/games/marblerace.js"></script>
+</head>
+<body>
+  <div id="app-header" data-root=".." data-page="MarbleRace"></div>
+
+  <main class="container">
+    <div class="panel-header">
+      <h2>Course de billes à obstacles</h2>
+    </div>
+    <div class="game-layout">
+      <div class="controls-card">
+        <div class="form-group">
+          <label for="mr-bet">Mise suivante</label>
+          <div class="wager-row">
+            <input id="mr-bet" class="house-wager" type="number" readonly />
+            <button type="button" class="btn-secondary change-wager">Mise aléatoire</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Choisissez la bille gagnante</label>
+          <div class="four-pick-grid">
+            <button class="mr-pick-btn active" data-id="0"> Rouge</button>
+            <button class="mr-pick-btn" data-id="1"> Bleu</button>
+            <button class="mr-pick-btn" data-id="2"> Vert</button>
+            <button class="mr-pick-btn" data-id="3"> Jaune</button>
+          </div>
+        </div>
+        <div class="wf-utility-row">
+          <button id="mr-start-btn" class="btn-play"> Lancer la course</button>
+          <button id="mr-reset-btn" class="btn-secondary"> Réinitialiser</button>
+        </div>
+        <div class="live-standings">
+          <div class="paytable-title">Classement en direct</div>
+          <div id="mr-standings">En attente du départ…</div>
+        </div>
+      </div>
+
+      <div class="stage-card center-stage">
+        <canvas id="mr-canvas" width="520" height="480"></canvas>
+        <div id="mr-result" class="result-banner">Choisissez une bille et lancez la course de 1 250 m.</div>
+      </div>
+    </div>
+  </main>
+<script src="../js/minerve.js" data-hint="Choisissez une bille avant le départ, puis suivez sa couleur à travers les obstacles jusqu’à l’arrivée."></script>
+</body>
+</html>

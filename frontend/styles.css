@@ -368,3 +368,7 @@ h1 { margin-bottom: 16px; font-size: clamp(46px, 5.6vw, 102px); font-weight: 850
   .cinematic-sequence, .skip-sequence { display: none; }
   .gameverse-gate.is-revealed .enter-gameverse, .gameverse-gate.is-revealed .gameverse-button-trail, .gameverse-gate.is-revealed .gameverse-button-label { animation: none; opacity: 1; transform: none; }
 }
+
+.museum-portrait { background: #302318; }
+.museum-portrait .film-image { object-fit: contain; }
+.casino-enter { color: inherit; text-underline-offset: .25em; }

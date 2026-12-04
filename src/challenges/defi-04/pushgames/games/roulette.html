@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salle de jeux 2046 — Roulette européenne</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <script defer src="../js/core.js"></script>
+  <script defer src="../js/games/roulette.js"></script>
+</head>
+<body>
+  <div id="app-header" data-root=".." data-page="Roulette"></div>
+
+  <main class="container">
+    <div class="panel-header">
+      <h2>Roulette européenne</h2>
+    </div>
+
+    <div class="roulette-layout">
+      <!-- Left: Animated Canvas Wheel -->
+      <div class="controls-card wheel-card">
+        <canvas id="roulette-canvas" width="380" height="380"></canvas>
+        <div class="winning-callout">
+          <span>Résultat :</span>
+          <span id="roulette-last-badge" class="callout-badge green-bg">0</span>
+        </div>
+        <div id="roulette-history" class="roulette-history"></div>
+        <div id="roulette-result" class="result-banner">Placez des jetons sur la table et lancez la roulette.</div>
+      </div>
+
+      <!-- Right: Interactive Casino Felt -->
+      <div class="stage-card felt-card">
+        <div class="chip-toolbar">
+          <div class="chip-rack">
+            <label for="roulette-chip">Jeton suivant</label>
+            <div class="wager-row">
+            <input id="roulette-chip" class="house-wager" type="number" readonly />
+            <button type="button" class="btn-secondary change-wager">Mise aléatoire</button>
+          </div>
+          </div>
+          <div class="table-actions">
+            <button id="btn-roulette-undo" class="btn-secondary">Annuler</button>
+            <button id="btn-roulette-clear" class="btn-secondary">Effacer</button>
+            <button id="btn-roulette-rebet" class="btn-secondary">Rejouer les mises</button>
+          </div>
+        </div>
+
+        <div class="felt-wrapper">
+          <div class="felt-table">
+            <div class="felt-main-row">
+              <button class="felt-cell felt-zero" data-bet="num:0">0</button>
+              <div id="felt-numbers-grid" class="felt-numbers-grid"></div>
+              <div class="felt-col-bets">
+                <button class="felt-cell" data-bet="col3">2:1</button>
+                <button class="felt-cell" data-bet="col2">2:1</button>
+                <button class="felt-cell" data-bet="col1">2:1</button>
+              </div>
+            </div>
+
+            <div class="felt-dozens-row">
+              <button class="felt-cell" data-bet="dozen1">1re douzaine</button>
+              <button class="felt-cell" data-bet="dozen2">2e douzaine</button>
+              <button class="felt-cell" data-bet="dozen3">3e douzaine</button>
+            </div>
+
+            <div class="felt-outside-row">
+              <button class="felt-cell" data-bet="low">1–18</button>
+              <button class="felt-cell" data-bet="even">PAIR</button>
+              <button class="felt-cell felt-red" data-bet="red">ROUGE</button>
+              <button class="felt-cell felt-black" data-bet="black">NOIR</button>
+              <button class="felt-cell" data-bet="odd">IMPAIR</button>
+              <button class="felt-cell" data-bet="high">19–36</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="spin-footer">
+          <div class="total-bet-readout">
+            Mise totale : <strong id="roulette-total-bet" class="highlight">0.00</strong>
+          </div>
+          <button id="roulette-spin-btn" class="btn-play">Lancer la roulette</button>
+        </div>
+      </div>
+    </div>
+  </main>
+<script src="../js/minerve.js" data-hint="Choisissez une valeur de jeton, puis placez-le sur un numéro ou un groupe. Annulez pour retirer le dernier jeton avant de lancer la roue."></script>
+</body>
+</html>

@@ -50,14 +50,17 @@ function syncCarousel({ animate = true } = {}) {
     const offset = getWrappedIndex(cardIndex - selectedIndex + games.length + 1, games.length) - 1;
     card.classList.toggle("is-active", cardIndex === selectedIndex);
     card.setAttribute("aria-current", String(cardIndex === selectedIndex));
-    const position = offset === 2 ? -1 : offset;
+    const position = offset;
+    const visible = Math.abs(position) <= 1;
+    card.tabIndex = visible ? 0 : -1;
+    card.setAttribute("aria-hidden", String(!visible));
     const values = {
       xPercent: position * 118,
       scale: cardIndex === selectedIndex ? 1 : 0.78,
       rotationY: position * -28,
       rotationZ: position * -4,
       zIndex: cardIndex === selectedIndex ? 3 : 1,
-      autoAlpha: 1,
+      autoAlpha: visible ? 1 : 0,
     };
     if (shouldAnimate) gsap.to(card, { ...values, duration: 0.54, ease: "power3.out" });
     else gsap.set(card, values);
@@ -80,7 +83,9 @@ cards.forEach((card) => card.addEventListener("click", () => selectGame(Number(c
 document.querySelector("#previous-game")?.addEventListener("click", () => selectGame(selectedIndex - 1));
 document.querySelector("#next-game")?.addEventListener("click", () => selectGame(selectedIndex + 1));
 document.querySelector("#launch-selected-game")?.addEventListener("click", () => {
-  status.textContent = `${games[selectedIndex].title} is ready to enter.`;
+  const game = games[selectedIndex];
+  if (game.href) window.location.assign(game.href);
+  else status.textContent = `${game.title} is ready to enter.`;
 });
 window.addEventListener("keydown", (event) => {
   if (event.key === "ArrowLeft") selectGame(selectedIndex - 1);

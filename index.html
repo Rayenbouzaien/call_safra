@@ -1,40 +1,94 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr" data-era="1">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="theme-color" content="#161513" />
-<meta name="description" content="FUTURE 2006–2046 — a museum of humanity's achievements, guided by an owl." />
-<title>FUTURE 2006–2046 | Museum of Humanity's Achievements</title>
+<meta name="theme-color" content="#1a120b" />
+<meta name="description" content="FUTURE 2006–2046 : le musée des réussites de l'humanité, raconté par Minerve, une chouette qui a perdu la mémoire. Nuit de l'Info 2026." />
+<title>FUTURE 2006–2046 · Le musée des réussites de l'humanité</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
 <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;500&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Outfit:wght@500;700;800&family=Playfair+Display:wght@700;900&family=Bungee&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/src/styles/reset.css" />
 <link rel="stylesheet" href="/src/styles/variables.css" />
-<link rel="stylesheet" href="/src/styles/globals.css" />
 <link rel="stylesheet" href="/src/styles/museum.css" />
 </head>
 <body>
-<a class="skip" href="#stage">Skip to the exhibition</a>
-<dialog id="loader" aria-labelledby="loader-title" aria-describedby="loader-era loader-help">
-  <video class="loader__video" id="loader-video" muted playsinline preload="auto" poster="/assets/transitions/owl-flight-poster.jpg" aria-hidden="true">
+<a class="skip" href="#stage">Aller au musée</a>
+
+<!-- Atmosphere of the current era (backgrounds, floating objects, particles) -->
+<div class="atmos" id="atmos" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="topbar__brand" href="/" aria-label="FUTURE 2006–2046, retour au début">FUTURE <span>2006—2046</span></a>
+  <p class="topbar__chapter" id="topbar-chapter" aria-live="polite">Le musée des réussites de l'humanité</p>
+  <button class="topbar__plan" id="open-plan" type="button" aria-haspopup="dialog">Plan du musée</button>
+</header>
+
+<main id="stage" tabindex="-1"></main>
+
+<aside class="owl" id="owl" aria-label="Minerve, ton guide"></aside>
+
+<nav class="timelapse" id="timelapse" aria-label="Progression du voyage dans le temps"></nav>
+
+<!-- Intro: Minerve introduces the journey -->
+<section class="intro" id="intro" aria-labelledby="intro-title" hidden>
+  <video class="intro__video" muted playsinline loop preload="auto" poster="/assets/transitions/owl-flight-poster.jpg" aria-hidden="true">
     <source src="/assets/transitions/owl-flight.mp4" type="video/mp4" />
   </video>
-  <p class="loader__era" id="loader-era">2006–2010</p>
-  <h2 class="loader__title" id="loader-title">Entering the archive</h2>
-  <p class="loader__help" id="loader-help">A short, silent transition. Pause or skip it at any time.</p>
-  <div class="loader__bar" role="progressbar" aria-label="Transition progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="loader-fill"></span></div>
-  <div class="loader__controls"><button class="loader__toggle" id="loader-toggle" type="button" aria-pressed="false" autofocus>Pause animation</button><button class="loader__skip" id="loader-skip" type="button">Skip transition</button></div>
-  <p class="sr" id="loader-status" role="status" aria-live="polite" aria-atomic="true"></p>
-</dialog>
-<div class="shell" id="shell">
-  <nav class="rail" aria-label="Timeline"><span class="rail__year" id="rail-year" aria-live="off">2006</span><ol id="rail-list"></ol><span class="rail__line"><i id="rail-progress"></i></span></nav>
-  <main id="stage" tabindex="-1"></main>
-  <aside id="owl-panel" aria-label="Owl guide and chat"></aside>
+  <div class="intro__veil"></div>
+  <div class="intro__card">
+    <img class="intro__owl" src="/assets/mascots/owl-library.png" alt="" />
+    <p class="intro__kicker">Nuit de l'Info 2026 · Archive 2006–2046</p>
+    <h1 class="intro__title" id="intro-title">Minerve</h1>
+    <p class="intro__line" id="intro-line" aria-live="polite"></p>
+    <div class="intro__actions">
+      <button class="btn btn--gold" id="intro-next" type="button">Continuer</button>
+      <button class="btn btn--ghost" id="intro-skip" type="button">Passer l'introduction</button>
+    </div>
+  </div>
+</section>
+
+<!-- Time warp between eras -->
+<div class="warp" id="warp" aria-hidden="true">
+  <div class="warp__streaks"></div>
+  <p class="warp__year">2006</p>
+  <p class="warp__name"></p>
 </div>
-<dialog id="summary" aria-labelledby="summary-title"></dialog>
-<div id="challenge-layer" hidden><button class="back" id="back" type="button">Back to the time capsule</button><div id="challenge-root"></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<!-- Portal into a challenge -->
+<div class="portal" id="portal" aria-hidden="true"><p class="portal__kicker"></p><p class="portal__title"></p></div>
+
+<!-- Minerve's dialogues (the page waits until the visitor clicks) -->
+<section class="talk" id="talk" hidden></section>
+
+<!-- Minerve flies the visitor to the next era -->
+<div class="owlfly" id="owlfly" hidden>
+  <video playsinline preload="none" aria-hidden="true"></video>
+  <p class="owlfly__label"></p>
+  <button type="button" class="owlfly__skip">Passer ▸</button>
+</div>
+
+<!-- Museum map -->
+<dialog class="plan" id="plan" aria-labelledby="plan-title"></dialog>
+
+<!-- Exhibit showcase -->
+<dialog class="vitrine" id="vitrine" aria-labelledby="vitrine-title"></dialog>
+
+<!-- Challenge layer with the bridge between chapters -->
+<div class="layer" id="challenge-layer" hidden>
+  <div id="challenge-root" class="layer__root"></div>
+  <nav class="bridge" id="bridge" aria-label="Navigation entre les chapitres"></nav>
+</div>
+
+<script src="/assets/vendor/gsap/gsap.min.js"></script>
+<script src="/assets/vendor/gsap/ScrollTrigger.min.js"></script>
+<script src="/assets/vendor/gsap/ScrollToPlugin.min.js"></script>
+<script src="/assets/vendor/gsap/SplitText.min.js"></script>
+<script src="/assets/vendor/gsap/ScrambleTextPlugin.min.js"></script>
+<script src="/assets/vendor/gsap/TextPlugin.min.js"></script>
+<script src="/assets/vendor/gsap/Draggable.min.js"></script>
+<script src="/assets/vendor/gsap/CustomEase.min.js"></script>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

@@ -1,0 +1,43 @@
+.challenge--defi-04 {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    background: radial-gradient(ellipse at 50% 0, #111d36 0, #080a12 48%, #05060b 100%);
+    color: #d9fbff;
+    font-family: 'Courier New', Courier, monospace;
+}
+
+.challenge--defi-04 .casino-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: .5rem clamp(.75rem, 3vw, 2rem);
+    background: rgba(4, 6, 13, .96);
+    border-bottom: 1px solid #4b8da8;
+    box-shadow: 0 5px 24px rgba(0, 0, 0, .35);
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    font-size: .9rem;
+}
+
+.challenge--defi-04 .casino-nav a {
+    color: #78def5;
+    text-decoration: none;
+    text-shadow: 0 0 10px rgba(69, 201, 238, .65);
+}
+
+.challenge--defi-04 .casino-nav a:hover {
+    color: #e6faff;
+    text-shadow: 0 0 12px rgba(69, 201, 238, .75);
+}
+
+.challenge--defi-04 iframe {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    border: 0;
+    background: #070910;
+}
+

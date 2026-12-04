@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salle de jeux 2046 — Arène des combattants</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <script defer src="../js/core.js"></script>
+  <script defer src="../js/games/weaponfight.js"></script>
+</head>
+<body>
+  <div id="app-header" data-root=".." data-page="WeaponFight"></div>
+
+  <main class="container">
+    <div class="panel-header">
+      <h2>Arène des combattants</h2>
+    </div>
+
+    <div class="game-layout">
+      <!-- Left Controls -->
+      <div class="controls-card">
+        <div class="form-group">
+          <label>Arène aléatoire</label>
+          <p id="wf-match-info" class="wf-random-note" aria-live="polite">Un affrontement aléatoire de 2 à 4 combattants est prêt.</p>
+        </div>
+
+        <div class="form-group">
+          <label for="wf-bet">Mise suivante</label>
+          <div class="wager-row">
+            <input id="wf-bet" class="house-wager" type="number" readonly />
+            <button type="button" class="btn-secondary change-wager">Mise aléatoire</button>
+          </div>
+        </div>
+
+        <div class="wf-utility-row">
+          <span class="wf-speed-note">Vitesse fixe : 2×</span>
+        </div>
+
+        <div id="wf-weapon-info" class="wf-traits-box"></div>
+
+        <div class="wf-utility-row">
+          <button id="wf-start-btn" class="btn-play"> Lancer le combat</button>
+          <button id="wf-reset-btn" class="btn-secondary"> Réinitialiser</button>
+        </div>
+      </div>
+
+      <!-- Right Arena Stage -->
+      <div class="stage-card wf-stage">
+        <div id="wf-hud-grid" class="wf-hud-grid"></div>
+        <div id="hud-vs-badge" class="vs-badge">PRÊT</div>
+        <canvas id="arena-canvas" width="540" height="390"></canvas>
+        <div id="wf-result" class="result-banner">Un affrontement aléatoire est prêt. Lancez le combat quand vous le souhaitez.</div>
+      </div>
+    </div>
+  </main>
+<script src="../js/minerve.js" data-hint="Chaque manche choisit au hasard les combattants, leurs armes, leur position et votre camp. La vitesse est fixée à 2×."></script>
+</body>
+</html>
