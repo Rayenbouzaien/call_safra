@@ -5,6 +5,9 @@ visitor to tell information from intox. The visitor explores the library, brings
 magnifier, and watches her reason out loud: every formula appears on screen with the numbers of
 that text.
 
+**Live:** <https://call-safra.rayenbouzaien53.workers.dev> (the library is défi 1:
+<https://call-safra.rayenbouzaien53.workers.dev/defi/1>)
+
 ## Where things are
 
 ```text
