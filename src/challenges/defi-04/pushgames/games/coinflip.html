@@ -1,0 +1,47 @@
+<!-- games/coinflip.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Casino 2046 — Coin Flip</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <script defer src="../js/core.js"></script>
+  <script defer src="../js/games/coinflip.js"></script>
+</head>
+<body>
+  <div id="app-header" data-root=".." data-page="CoinFlip"></div>
+
+  <main class="container">
+    <div class="panel-header">
+      <h2>Coin Flip</h2>
+      <span class="edge-badge">House Edge: 4.0% (Pays 1.92x)</span>
+    </div>
+    <div class="game-layout">
+      <div class="controls-card">
+        <div class="form-group">
+          <label for="coin-bet">Next wager</label>
+          <div class="wager-row">
+            <input id="coin-bet" class="house-wager" type="number" readonly />
+            <button type="button" class="btn-secondary change-wager">Change bet</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Pick Side</label>
+          <div class="choice-row">
+            <button class="coin-choice-btn active" data-side="heads">👑 Heads</button>
+            <button class="coin-choice-btn" data-side="tails">🦅 Tails</button>
+          </div>
+        </div>
+        <button id="coin-flip-btn" class="btn-play">Flip Coin (1.92x)</button>
+      </div>
+
+      <div class="stage-card center-stage">
+        <div id="coin-visual" class="coin-visual">👑</div>
+        <div id="coin-result" class="result-banner">Choose Heads or Tails!</div>
+      </div>
+    </div>
+  </main>
+<script src="../js/minerve.js" data-hint="Call heads or tails before you flip. A win returns 1.92 times your wager, including the stake."></script>
+</body>
+</html>

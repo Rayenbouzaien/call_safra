@@ -45,7 +45,7 @@ The development server is implemented in `scripts/dev-server.mjs` using Node's b
 | `/chapter/1` … `/chapter/5` | Chapter briefing and entry choices |
 | `/defi/1` … `/defi/5` | Independent challenge mini-applications |
 
-The timeline's five visual eras are currently configured as 2006–2010, 2011–2020, 2021–2030, 2031–2040, and 2041–2046. These are timeline stages only; challenge functionality and subject matter remain placeholders until the official briefs are supplied.
+The timeline's five visual eras are currently configured as 2006–2010, 2011–2020, 2021–2030, 2031–2040, and 2041–2046. The playable fourth chapter is Casino 2046.
 
 ## Project map
 
@@ -68,4 +68,4 @@ Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/CONTRIBUTING.md](doc
 
 ## Challenge implementation status
 
-All five challenge folders are scaffolds. No gameplay, challenge-specific rules, or challenge subject matter has been invented. When a brief is received, its owner should implement only inside the assigned `src/challenges/defi-NN/` directory and update the central registry metadata if required.
+Défi 04 opens Casino 2046 at `/defi/4`. The same ten-table casino appears as the fourth project in the standalone Gameverse launcher. Its entrance, games and rules live in `src/challenges/defi-04/`.

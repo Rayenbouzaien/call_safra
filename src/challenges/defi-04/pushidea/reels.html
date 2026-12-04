@@ -4,41 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Slot reels</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Limelight&display=swap" rel="stylesheet">
 <style>
   :root{
-    --brass:#c9a54b;
-    --brass-dark:#7d6224;
-    --signal:#c4281f;
-    --display:"Limelight","Georgia",serif;
-    --plate:"Barlow Condensed","Arial Narrow","Impact",sans-serif;
+    --brass:#85dff2;
+    --brass-dark:#41677c;
+    --signal:#45c9ee;
+    --display:"Courier New",monospace;
+    --plate:"Segoe UI",Arial,sans-serif;
   }
   *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0f3d2e}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background-color:#080d15;background-image:radial-gradient(ellipse at 50% 0,#17324b 0,transparent 58%),linear-gradient(rgba(80,184,210,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(80,184,210,.055) 1px,transparent 1px);background-size:auto,38px 38px,38px 38px}
 
   .window{
     position:relative;display:flex;gap:6px;margin:18px 0 10px;padding:8px;width:min(92vw,360px);
-    background:var(--brass-dark);border:3px solid var(--brass);border-radius:8px;
+    background:linear-gradient(145deg,#536d7b,#1a2c3c 50%,#101a26);border:2px solid var(--brass);border-radius:4px;box-shadow:inset 0 1px #ffffff66,0 16px 42px #02060dbb,0 0 28px #45c9ee33;
   }
-  .reel{position:relative;flex:1;height:96px;overflow:hidden;background:#f4ecd6;border-radius:3px}
+  .reel{position:relative;flex:1;height:96px;overflow:hidden;background:linear-gradient(145deg,#dcebf0,#8399a5 50%,#c5d5dc);border-radius:2px}
   .reel::after{
     content:"";position:absolute;inset:0;pointer-events:none;
     background:linear-gradient(#0006 0,#0000 22%,#0000 78%,#0006 100%);
   }
   .strip{will-change:transform}
-  .cell{height:96px;display:grid;place-items:center;font-size:3.6rem;line-height:1;color:#1b1b1b}
+  .cell{height:96px;display:grid;place-items:center;font-size:3.6rem;line-height:1;color:#142330}
   .cell.seven{font-family:var(--display);color:var(--signal);font-size:4rem}
   .cell.bar,.cell.bot{font-family:var(--plate);font-weight:800;font-size:2.3rem;letter-spacing:.04em}
-  .cell.bar{border-block:5px solid #1b1b1b;padding:2px 10px;height:54px;align-self:center}
-  .cell.bot{color:#0f3d2e}
+  .cell.bar{border-block:5px solid #294657;padding:2px 10px;height:54px;align-self:center}
+  .cell.bot{color:#236c8c}
   .cell.red{color:var(--signal)}
   .payline{
     position:absolute;left:2px;right:2px;top:50%;height:2px;background:var(--signal);
     transform:translateY(-1px);pointer-events:none;
   }
 </style>
+<link rel="stylesheet" href="../styles/museum.css">
 </head>
 <body>
 
@@ -80,5 +78,6 @@
   const landReelsOnBot = () => reels.forEach((r, k) =>
     setTimeout(() => { r.target = 6 * H; r.mode = 'stop'; }, k * 400));
 </script>
+<script src="../pushgames/js/minerve.js" data-hint="Observe les symboles au centre des rouleaux. Le hasard adore se faire passer pour un plan."></script>
 </body>
 </html>

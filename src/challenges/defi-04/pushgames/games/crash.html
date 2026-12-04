@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Casino 2046 — Rocket Crash</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <script defer src="../js/core.js"></script>
+  <script defer src="../js/games/crash.js"></script>
+</head>
+<body>
+  <div id="app-header" data-root=".." data-page="Crash"></div>
+
+  <main class="container">
+    <div class="panel-header">
+      <h2>Rocket Crash</h2>
+      <span class="edge-badge">House Edge: 3.0%</span>
+    </div>
+    <div class="game-layout">
+      <div class="controls-card">
+        <div class="form-group">
+          <label for="crash-bet">Next wager</label>
+          <div class="wager-row">
+            <input id="crash-bet" class="house-wager" type="number" readonly />
+            <button type="button" class="btn-secondary change-wager">Change bet</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="crash-auto">Auto-Cashout (Optional, e.g. 2.00)</label>
+          <input type="number" id="crash-auto" placeholder="Off" min="1.01" step="0.1" />
+        </div>
+        <button id="crash-launch-btn" class="btn-play">🚀 Launch Rocket</button>
+        <button id="crash-cashout-btn" class="btn-cashout hidden">Cash Out</button>
+      </div>
+
+      <div class="stage-card center-stage">
+        <canvas id="crash-canvas" width="520" height="320"></canvas>
+        <div id="crash-history" class="plinko-history"></div>
+        <div id="crash-result" class="result-banner">Launch and cash out before the rocket explodes!</div>
+      </div>
+    </div>
+  </main>
+<script src="../js/minerve.js" data-hint="The multiplier rises after launch. Cash out while the rocket is flying to collect the return."></script>
+</body>
+</html>

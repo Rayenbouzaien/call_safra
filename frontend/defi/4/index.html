@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Défi 04 · Casino 2046</title>
+  <link rel="stylesheet" href="../../../src/challenges/defi-04/styles/challenge.css">
+  <style>body { margin: 0; }</style>
+</head>
+<body>
+  <main id="casino"></main>
+  <script type="module">
+    import { render } from '../../../src/challenges/defi-04/entry.js';
+    document.querySelector('#casino').innerHTML = render({
+      challenge: { title: 'Défi 04 · Casino 2046' },
+      returnHref: '../../gameverse.html',
+      returnLabel: 'Gameverse'
+    });
+  </script>
+</body>
+</html>

@@ -37,7 +37,7 @@ export function render() {
               <div class="timeline-era__story" data-reveal>
                 <p class="eyebrow">${theme.label.toUpperCase()}</p>
                 <h2>${startYear}<br /><span>to ${endYear}</span></h2>
-                <p class="timeline-era__description">A new era on the journey. The official challenge briefing will define what this chapter explores.</p>
+                <p class="timeline-era__description">${challenge.status === 'playable' ? challenge.summary : 'A new era on the journey. The official challenge briefing will define what this chapter explores.'}</p>
               </div>
               ${renderChapterSection(challenge)}
               <div class="timeline-era__footer">
