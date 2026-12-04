@@ -40,9 +40,9 @@ uvicorn backend.main:app --port 8000
 ```
 
 - Standalone: open http://localhost:8000/bibliotheque/ (the server also serves the frontend).
-- Inside the capsule: run `npm run dev` at the repo root, set `window.MUSEE_API` in
-  `musee/frontend/shared/config.js` to the analysis server URL (for example `http://localhost:8000`
-  or the Render URL), and add the capsule origin to `ALLOWED_ORIGINS` on the server.
+- Inside the museum with the API: `bash scripts/prepare-deploy.sh && npx wrangler dev` at the repo
+  root (put local keys in a `.dev.vars` file, which git ignores), then open http://localhost:8787/defi/1.
+  `npm run dev` serves the museum without the API.
 
 Without the server, the three demo clippings fall back to their archived analyses; other texts show
 an error. Without API keys, the fact-check and logic registers withdraw and verdicts drift to
@@ -51,18 +51,23 @@ an error. Without API keys, the fact-check and logic registers withdraw and verd
 The keys are read from environment variables only (see `.env.example` for the names); never commit
 them.
 
-### Put the API online with its keys (Render)
+### On the live site (Cloudflare)
 
-The museum site on Cloudflare only serves files, so the Python API runs on Render. `render.yaml`
-at the repo root describes the service.
+The museum's Worker runs the same analysis in JavaScript (`worker/defi01`, a port of the Python
+backend), at `/defi-01/api/…` on https://call-safra.rayenbouzaien53.workers.dev. The keys are
+Worker secrets:
 
-1. On render.com: **New → Blueprint**, pick this repository.
-2. Render asks for `GROQ_API_KEY` and `FACTCHECK_API_KEY`: paste the keys there, nowhere else.
-3. Once deployed, open `https://minerve-musee-api.onrender.com/api/health`: `"ia": true` and
+1. Cloudflare dashboard → **Workers & Pages** → `call-safra` → **Settings** → **Variables and Secrets**.
+2. **Add**, type **Secret**: `GROQ_API_KEY`, then again for `FACTCHECK_API_KEY`. Deploy.
+   (Or from a terminal: `npx wrangler secret put GROQ_API_KEY`.)
+3. Check https://call-safra.rayenbouzaien53.workers.dev/defi-01/api/health: `"ia": true` and
    `"factcheck": true` mean the keys work.
-4. If Render gave another address, update it in `musee/frontend/shared/config.js`.
 
-The free service sleeps after 15 minutes: open `/api/health` a couple of minutes before the jury.
+Optional variables: `GROQ_MODEL` (default `llama-3.3-70b-versatile`), `LLM_TIMEOUT` (seconds),
+`PRESENT_YEAR`, `ALLOWED_ORIGINS`.
+
+The Worker carries the classifier's trained weights in `worker/defi01/model.json`. After changing
+the classifier or its data, regenerate them with `python3 scripts/export-defi01-model.py`.
 
 ## Methods (shown in the game)
 

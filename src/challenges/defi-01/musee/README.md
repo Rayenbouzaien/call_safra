@@ -28,6 +28,8 @@ python -m backend.cache_demos
 
 ## Déployer sur Render
 
+Le site du musée n'en a pas besoin : son Worker Cloudflare fait la même analyse (voir `../README.md`). Render sert seulement à héberger le serveur Python seul.
+
 Web service Python, commande de build `pip install -r requirements.txt`, commande de démarrage :
 
 ```

@@ -1,8 +1,14 @@
 {
   "name": "call-safra",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // Défi 1's API runs in the Worker; every other path is served from the files.
+    "run_worker_first": ["/defi-01/api/*"]
   }
+  // Secrets (set in the Cloudflare dashboard or with `npx wrangler secret put`, never in this file):
+  //   GROQ_API_KEY, FACTCHECK_API_KEY
 }

@@ -1,10 +1,7 @@
-// Where the Python API lives.
-// Empty when the pages and the API share a server (uvicorn locally, or the Render service itself).
-// On the museum site (Cloudflare), the library calls the API deployed on Render from render.yaml.
-// If Render gave the service another address, change it here, and keep ALLOWED_ORIGINS on
-// Render set to the museum's address.
-(() => {
-  const host = location.hostname;
-  const sameServer = host === "localhost" || host === "127.0.0.1" || host.endsWith(".onrender.com");
-  window.MUSEE_API = sameServer ? "" : "https://minerve-musee-api.onrender.com";
-})();
+// Where the analysis API lives.
+// - In the museum (Cloudflare, or `wrangler dev`), the pages are under /src/… and the API is
+//   the museum's Worker at /defi-01/api/… (worker/defi01).
+// - Served by the Python server (uvicorn backend.main:app), the pages and the API share the
+//   root, so the prefix is empty.
+// To use an API on another site, put its address here and list this site in ALLOWED_ORIGINS there.
+window.MUSEE_API = location.pathname.startsWith("/src/") ? "/defi-01" : "";
