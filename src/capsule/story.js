@@ -50,9 +50,9 @@ export const CHAPTERS = [
   },
   {
     n: 2, id: "connecte", years: [2011, 2020], name: "Le monde connecté", tagline: "Tout le monde parle en même temps",
-    defi: 2, defiTitle: "Le pingouin prend la page !",
-    defiWhat: "Un pingouin s'échappe dans le site : les titres, listes et boutons de la page deviennent son terrain de jeu.",
-    thumb: null,
+    defi: 3, defiTitle: "Hoot, la chouette qui se souvient",
+    defiWhat: "Demande un rapport à une IA, vérifie chaque phrase et repère les erreurs qu'elle invente avec assurance.",
+    thumb: "/assets/thumbnails/hoot.jpg",
     transition: "/assets/transitions/owl-present-to-future.mp4",
     owl: "owl-library.png", mood: "uneasy",
     dialogue: [
@@ -61,7 +61,7 @@ export const CHAPTERS = [
       "Mais je dois être honnête avec toi : cette décennie m'a fait mal. Laisse-moi te raconter.",
     ],
     after: [
-      "Tu as encore piétiné ma page. Tu fais comme eux : tu touches à tout sans demander pourquoi ça existe.",
+      "Tu as vu comme elle répond vite, et avec quelle assurance ? Même quand elle invente.",
       "Je suis plus en colère qu'au début, et je ne vais pas te le cacher. Suis-moi. Je vais te montrer où ça mène.",
     ],
     enter: "2011. Les écrans sont partout. Laisse-moi te raconter ce qui est arrivé aux humains.",
@@ -104,9 +104,6 @@ export const CHAPTERS = [
   },
   {
     n: 3, id: "fievre", years: [2021, 2030], name: "La fièvre du gain", tagline: "Tout devient une mise",
-    defi: 3, defiTitle: "Hoot, la chouette qui se souvient",
-    defiWhat: "Demande un rapport à une IA, vérifie chaque phrase et repère les erreurs qu'elle invente avec assurance.",
-    thumb: "/assets/thumbnails/hoot.jpg",
     transition: "/assets/transitions/owl-present-to-future.mp4",
     owl: "owl-archive.png", mood: "angry",
     dialogue: [
