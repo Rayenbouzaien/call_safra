@@ -1,6 +1,8 @@
 import ch2006 from "./ch2006.js";
 import ch2008 from "./ch2008.js";
 import ch2012 from "./ch2012.js";
+import ch2016 from "./ch2016.js";
+import ch2020 from "./ch2020.js";
 
 /**
  * Timeline order is fixed. A timeline entry is visible even before its scene
@@ -24,4 +26,6 @@ export const scenes = [
   ch2006,
   ch2008,
   ch2012,
+  ch2016,
+  ch2020,
 ];

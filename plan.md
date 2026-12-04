@@ -118,7 +118,7 @@ export const timeline = [
   { year: "Future", era: "future", label: "Future", eraLabel: "Future" },
 ];
 
-export const scenes = [ch2006, ch2008, ch2013, ch2020];
+export const scenes = [ch2006, ch2008, ch2013, ch2016, ch2020];
 ```
 
 Timeline order is fixed even if a scene is not written yet. Registered scenes
@@ -194,10 +194,27 @@ Reserved for later steps: `memoryCard`, `rewindStart`, `rewindEnd`, `win`,
 
 ### Step 4 — 2020 hero scene
 
-- Range sliders drive a live infection graph; form controls open a door.
-- Health/planet consequences; clear fail state with a way forward.
-- Done when the graph visibly responds to the sliders and the puzzle can be
-  won and failed.
+The human-supplied `covid/` game replaces the earlier slider/infection-graph
+concept. It is embedded as-is in an iframe inside `js/scenes/ch2020.js`, so this
+chapter deliberately opts out of the no-canvas rule.
+
+- [x] Story framing: typed Hoot intro, titlebar, health `<meter>`, level
+      `<progress>`, infection count, controls `<details>`, restart button.
+- [x] Bridge: `covid/game.js` posts `level`, `death`, and `win` messages; the
+      scene owns the HUD, dialog, and completion.
+- [x] Fail branch at 14 infections: health −4 per infection, planet −5 if
+      `crashed`, and up to −15 more from infections. Win adds health/planet
+      and truth; the memory records `pandemicComplete`, `covidDeaths`,
+      `flattenedCurve`, and the `flattened-curve` feather at ≤5 infections.
+- [x] `?debug` adds Force win / Force fail. `?scene=2020` jumps straight to the
+      chapter.
+- [x] Unmount removes the iframe (stopping its rAF loop, listeners, and audio
+      context) and deletes `window.__scene2020`.
+- [x] `js/scenes/ch2016.js` is a one-card bridge that records `feedHardened`
+      and advances to 2020, so the chapter is reachable from 2013 in normal
+      play.
+- Done when the embedded game reports level/death/win, both endings show the
+  memory card, and the timeline reaches 2020 from 2013.
 
 ### Step 5 — 2008 & 2012–15
 
@@ -398,6 +415,11 @@ ending darker.
 - 2012–15: win (top 3 news) and fail (attention 0). Confirm `lostTime` /
   `feedTrained` flags, `<dialog>` rewrite, Alt+↑ / Alt+↓ reorder works, and
   reduced motion removes the stagger.
+- 2020: confirm the embedded game posts level/death events, both Force win and
+  Force fail open the memory card, `pandemicComplete` / `covidDeaths` /
+  `flattenedCurve` are set, Remember returns to 2006, and the iframe plus
+  `window.__scene2020` are gone after unmount. Confirm 2013 → 2016 bridge →
+  2020 works without console errors.
 
 ## Data to author (human-owned)
 

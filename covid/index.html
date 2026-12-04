@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pingu: The Ice Adventure</title>
+<script>
+  // Embedded in the Hoot story: drop the page title and the long controls block.
+  if (new URLSearchParams(location.search).has("embed")) {
+    document.documentElement.classList.add("covid-embed");
+  }
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<h1>🐧 PINGU: THE ICE ADVENTURE</h1>
+
+<div id="info">
+    <strong id="levelText">Level 1 / 6</strong>
+    |
+    <span id="message">Find the exit!</span>
+</div>
+
+<div id="gameWrap">
+
+    <canvas id="game" width="900" height="500"></canvas>
+
+    <!-- Real HTML elements drawn on top of the canvas -->
+    <div id="overlay">
+        <ul id="ladder" hidden></ul>
+        <button id="trampoline" tabindex="-1" hidden>JUMP!</button>
+    </div>
+
+
+</div>
+
+<div id="controls">
+    <strong>CONTROLS</strong><br>
+    ← → or A / D : Move<br>
+    SPACE or ↑ : Jump<br>
+    ↑ / ↓ next to the &lt;ul&gt; ladder : Climb (if it is broken, find the missing &lt;li&gt;)<br>
+    Low / High gravity buttons (when they appear on screen) : Click to switch, click again to go back to normal<br>
+    ENTER near a locked door : Type the password in the bubble (ENTER to submit, ESC to cancel)<br>
+    Avoid the turret's viruses and the icicles<br>
+    Stand on the trampoline and jump (or click it) : Bounce higher<br>
+    Click a checkbox : Turn a platform on / off<br>
+    Drag a slider : Build a bridge<br>
+    Drag list items (or use &#9650; &#9660;) : Reorder the &lt;ol&gt; stairs<br>
+    <button onclick="restartLevel()">RESTART LEVEL</button>
+</div>
+
+<script src="game.js"></script>
+
+</body>
+</html>

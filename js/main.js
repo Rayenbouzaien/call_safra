@@ -41,6 +41,8 @@ manager.start();
 
 if (new URLSearchParams(window.location.search).has("debug")) {
   window.__hoot = { state, manager, pingu, transition, timeline, scenes, bus };
+  const jump = new URLSearchParams(window.location.search).get("scene");
+  if (jump) manager.jumpTo(jump);
 }
 
 window.addEventListener("pagehide", () => manager.destroy());

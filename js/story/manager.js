@@ -353,5 +353,12 @@ export function createSceneManager({
     getLastCard() {
       return lastCard;
     },
+    jumpTo(year) {
+      if (isTransitioning) return false;
+      const index = timeline.findIndex((entry) => entry.year === year);
+      if (index < 0) return false;
+      mountScene(index);
+      return true;
+    },
   };
 }
