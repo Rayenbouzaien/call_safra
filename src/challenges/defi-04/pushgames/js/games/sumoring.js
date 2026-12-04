@@ -1,9 +1,9 @@
 (function () {
   const DEFS = [
-    { name: "🔴 Red", color: "#ef4444" },
-    { name: "🔵 Blue", color: "#3b82f6" },
-    { name: "🟢 Green", color: "#22c55e" },
-    { name: "🟡 Gold", color: "#eab308" },
+    { name: "Rouge", color: "#ef4444" },
+    { name: "Bleu", color: "#3b82f6" },
+    { name: "Vert", color: "#22c55e" },
+    { name: "Jaune", color: "#eab308" },
   ];
 
   const canvas = document.getElementById("sumo-canvas");
@@ -54,7 +54,7 @@
     activeBet = bet;
     active = true;
     document.getElementById("sumo-start-btn").disabled = true;
-    document.getElementById("sumo-result").textContent = "Battle in progress!";
+    document.getElementById("sumo-result").textContent = "Le combat est lancé !";
     document.getElementById("sumo-result").className = "result-banner";
     setupMatch();
     const sumoStartBtn = document.getElementById("sumo-start-btn");
@@ -64,7 +64,7 @@
     if (active) return;
     setupMatch();
     const banner = document.getElementById("sumo-result");
-    banner.textContent = "Last ball remaining inside the shrinking ring wins!";
+    banner.textContent = "La dernière bille dans le cercle rétrécissant gagne.";
     banner.className = "result-banner";
   });
   });
@@ -144,10 +144,10 @@
       if (winner && winner.id === pickedId) {
         const payout = VirtuBet.round2(activeBet * 3.84);
         VirtuBet.creditWin(payout);
-        banner.textContent = `${winner.name} is the Sumo Champion! Won ${VirtuBet.state.symbol} ${payout.toFixed(2)}!`;
+        banner.textContent = `${winner.name} est championne du cercle ! Vous remportez ${payout.toFixed(2)} pièces.`;
         banner.className = "result-banner win";
       } else {
-        banner.textContent = `${winner ? winner.name : "Draw"} wins the ring! House wins.`;
+        banner.textContent = `${winner ? winner.name : "Match nul"} remporte le cercle. La salle conserve la mise.`;
         banner.className = "result-banner loss";
       }
     }

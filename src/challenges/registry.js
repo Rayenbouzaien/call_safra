@@ -54,9 +54,9 @@ export const CHALLENGES = Object.freeze([
     timelineStage: 'immersive-2031',
     route: '/defi/4',
     chapterRoute: '/chapter/4',
-    summary: 'Meet Minerve at the entrance, then choose a table and set your wager. Your purse follows you through the gaming wing.',
+    summary: 'Meet Minerve at the entrance, then choose a table and set your wager. Your purse follows you through the game room.',
     status: 'playable',
-    statusMessage: 'Open for play · 100 virtual coins to start.',
+    statusMessage: 'Open for play · 1,000 virtual coins to start.',
     load: () => import('./defi-04/entry.js'),
   },
   {

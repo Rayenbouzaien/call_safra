@@ -20,21 +20,21 @@
     const visual = document.getElementById("coin-visual");
     const banner = document.getElementById("coin-result");
     visual.classList.add("spinning");
-    banner.textContent = "Flipping...";
+    banner.textContent = "La pièce tourne…";
     banner.className = "result-banner";
 
     setTimeout(() => {
       visual.classList.remove("spinning");
       const result = Math.random() < 0.5 ? "heads" : "tails";
-      visual.textContent = result === "heads" ? "👑" : "🦅";
+      visual.textContent = result === "heads" ? "PILE" : "FACE";
 
       if (result === coinChoice) {
         const payout = VirtuBet.round2(bet * 1.92);
         VirtuBet.creditWin(payout);
-        banner.textContent = `${result.toUpperCase()}! Won ${VirtuBet.state.symbol} ${payout.toFixed(2)}!`;
+        banner.textContent = `${result === "heads" ? "Pile" : "Face"} ! Vous gagnez ${payout.toFixed(2)} pièces.`;
         banner.className = "result-banner win";
       } else {
-        banner.textContent = `${result.toUpperCase()}! House wins.`;
+        banner.textContent = `${result === "heads" ? "Pile" : "Face"} ! La salle remporte cette manche.`;
         banner.className = "result-banner loss";
       }
       coinBusy = false;

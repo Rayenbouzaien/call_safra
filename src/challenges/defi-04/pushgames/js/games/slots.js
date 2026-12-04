@@ -1,20 +1,20 @@
 (function () {
-  // 20 weighted stops per reel -> Exact 95.00% RTP (5.0% House Edge)
+  // Fréquences des symboles configurées pour le jeu.
   const REEL_STRIP = [
-    "🍒","🍒","🍒","🍒","🍒","🍒","🍒","🍒","🍒",
-    "🍋","🍋","🍋","🍋","🍋",
-    "🍇","🍇","🍇",
-    "🔔","🔔",
-    "💎"
+    "♥","♥","♥","♥","♥","♥","♥","♥","♥",
+    "◆","◆","◆","◆","◆",
+    "♣","♣","♣",
+    "★","★",
+    "♦"
   ];
   const CELL_H = 70;
   const randSym = () => REEL_STRIP[Math.floor(Math.random() * REEL_STRIP.length)];
 
   let slotsBusy = false;
   let currentTriples = [
-    ["🍋", "🍒", "🍇"],
-    ["🍒", "💎", "🍋"],
-    ["🍇", "🔔", "🍒"],
+    ["◆", "♥", "♣"],
+    ["♥", "♦", "◆"],
+    ["♣", "★", "♥"],
   ];
 
   const strips = [0, 1, 2].map((i) => document.getElementById(`strip-${i}`));
@@ -62,7 +62,7 @@
     setTimeout(() => leverBtn.classList.remove("pulled"), 450);
 
     const banner = document.getElementById("slots-result");
-    banner.textContent = "Spinning...";
+    banner.textContent = "Les rouleaux tournent…";
     banner.className = "result-banner";
 
     const res = [0, 1, 2].map(randSym);
@@ -94,7 +94,7 @@
       if (i === 1 && tease) {
         setTimeout(() => {
           windows[2].classList.add("tease-glow");
-          banner.textContent = "🔥 Two matched! Waiting on Reel 3...";
+          banner.textContent = "Deux symboles identiques ! Le dernier rouleau ralentit…";
         }, durations[1] * 1000);
       }
 
@@ -105,12 +105,12 @@
       windows[2].classList.remove("tease-glow");
       let mult = 0;
       if (res[0] === res[1] && res[1] === res[2]) {
-        if (res[0] === "💎") mult = 800;
-        else if (res[0] === "🔔") mult = 50;
-        else if (res[0] === "🍇") mult = 20;
-        else if (res[0] === "🍋") mult = 8;
-        else if (res[0] === "🍒") mult = 3;
-      } else if (res.filter((s) => s === "🍒").length === 2) {
+        if (res[0] === "♦") mult = 800;
+        else if (res[0] === "★") mult = 50;
+        else if (res[0] === "♣") mult = 20;
+        else if (res[0] === "◆") mult = 8;
+        else if (res[0] === "♥") mult = 3;
+      } else if (res.filter((s) => s === "♥").length === 2) {
         mult = 1;
       }
 
@@ -119,10 +119,10 @@
         VirtuBet.creditWin(payout);
         paylineBar.classList.add("win-flash");
         burstConfetti();
-        banner.textContent = `${mult}x Hit! Won ${VirtuBet.state.symbol} ${payout.toFixed(2)}!`;
+        banner.textContent = `Combinaison gagnante (${mult}×) ! Vous remportez ${payout.toFixed(2)} pièces.`;
         banner.className = "result-banner win";
       } else {
-        banner.textContent = "No match — House wins.";
+        banner.textContent = "Aucune combinaison. La salle conserve la mise.";
         banner.className = "result-banner loss";
       }
 

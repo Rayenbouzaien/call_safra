@@ -23,9 +23,9 @@ export const games = [
     image: new URL("../assets/game-ruin-protocol.png", import.meta.url).href,
   },
   {
-    title: "Casino 2046",
+    title: "Salle de jeux 2046",
     category: "Défi 04 · Games of chance",
-    description: "Enter Minerve’s gaming wing and choose your table and place a wager.",
+    description: "Enter Minerve’s gaming room and choose a table for a virtual game.",
     difficulty: "Virtual coins",
     image: minerve,
     href: "defi/4/index.html",

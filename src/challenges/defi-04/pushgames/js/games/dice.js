@@ -11,7 +11,7 @@
     document.getElementById("dice-chance-label").textContent = `${chance}%`;
     document.getElementById("dice-target").textContent = target.toFixed(2);
     document.getElementById("dice-multiplier").textContent = `${mult.toFixed(2)}x`;
-    document.getElementById("dice-mode-btn").textContent = diceRollOver ? "Roll Over" : "Roll Under";
+    document.getElementById("dice-mode-btn").textContent = diceRollOver ? "Supérieur à" : "Inférieur à";
 
     const fill = document.getElementById("dice-fill");
     fill.style.left = diceRollOver ? `${target}%` : "0%";
@@ -43,10 +43,10 @@
     if (won) {
       const payout = VirtuBet.round2(bet * mult);
       VirtuBet.creditWin(payout);
-      banner.textContent = `Rolled ${roll.toFixed(2)} — Won ${VirtuBet.state.symbol} ${payout.toFixed(2)}!`;
+      banner.textContent = `Résultat : ${roll.toFixed(2)} — vous gagnez ${payout.toFixed(2)} pièces.`;
       banner.className = "result-banner win";
     } else {
-      banner.textContent = `Rolled ${roll.toFixed(2)} — House wins.`;
+      banner.textContent = `Résultat : ${roll.toFixed(2)} — la salle remporte cette manche.`;
       banner.className = "result-banner loss";
     }
   });

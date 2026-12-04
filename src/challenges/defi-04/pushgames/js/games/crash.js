@@ -42,7 +42,7 @@
     launchBtn.classList.add("hidden");
     cashoutBtn.classList.remove("hidden");
     const banner = document.getElementById("crash-result");
-    banner.textContent = "Rocket ascending...";
+    banner.textContent = "La fusée décolle…";
     banner.className = "result-banner";
 
     if (crashPoint === 1.0) {
@@ -64,7 +64,7 @@
     cashoutBtn.classList.add("hidden");
     launchBtn.classList.remove("hidden");
     const banner = document.getElementById("crash-result");
-    banner.textContent = `Cashed out at ${mult.toFixed(2)}x — Won ${VirtuBet.state.symbol} ${payout.toFixed(2)}!`;
+    banner.textContent = `Gain récupéré à ${mult.toFixed(2)}× : ${payout.toFixed(2)} pièces.`;
     banner.className = "result-banner win";
 
     addHistory(crashPoint, true);
@@ -81,7 +81,7 @@
     cashoutBtn.classList.add("hidden");
     launchBtn.classList.remove("hidden");
     const banner = document.getElementById("crash-result");
-    banner.textContent = `💥 CRASHED at ${crashPoint.toFixed(2)}x! House wins.`;
+    banner.textContent = `La fusée s’est arrêtée à ${crashPoint.toFixed(2)}×. La salle conserve la mise.`;
     banner.className = "result-banner loss";
 
     addHistory(crashPoint, false);
@@ -112,7 +112,7 @@
       return;
     }
 
-    cashoutBtn.textContent = `Cash Out (${VirtuBet.state.symbol} ${VirtuBet.round2(activeBet * currentMult).toFixed(2)})`;
+    cashoutBtn.textContent = `Récupérer ${VirtuBet.round2(activeBet * currentMult).toFixed(2)} pièces`;
     drawGraph(sec);
     requestAnimationFrame(tick);
   }

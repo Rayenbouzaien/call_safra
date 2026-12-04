@@ -513,6 +513,13 @@ export async function start() {
   initScroll();
 
   document.addEventListener("click", (e) => {
+    const returnLink = e.target.closest('a[data-return-capsule]');
+    if (returnLink && /^\/defi\/4\/?$/.test(location.pathname)) {
+      e.preventDefault();
+      leaveDeFi04();
+      return;
+    }
+
     const t = e.target.closest("button"); if (!t) return;
     if (t.dataset.go) { if (t.dataset.frag) gainFragment(Number(t.dataset.frag)); goTo(t.dataset.go === "end" ? "end" : Number(t.dataset.go)); }
     if (t.dataset.enter) openChallenge(Number(t.dataset.enter), e);

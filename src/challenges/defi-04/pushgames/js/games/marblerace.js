@@ -1,9 +1,9 @@
 (function () {
   const MARBLE_DEFS = [
-    { name: "🔴 Red", color: "#ef4444" },
-    { name: "🔵 Blue", color: "#3b82f6" },
-    { name: "🟢 Green", color: "#22c55e" },
-    { name: "🟡 Gold", color: "#eab308" },
+    { name: "Rouge", color: "#ef4444" },
+    { name: "Bleu", color: "#3b82f6" },
+    { name: "Vert", color: "#22c55e" },
+    { name: "Jaune", color: "#eab308" },
   ];
 
   const canvas = document.getElementById("mr-canvas");
@@ -87,10 +87,10 @@
       r: 7.5, // Tinier marbles!
       stallTimer: 0,
     }));
-    document.getElementById("mr-standings").textContent = "Waiting at starting gate...";
+    document.getElementById("mr-standings").textContent = "En attente du départ…";
     if (clearBanner) {
       const banner = document.getElementById("mr-result");
-      banner.textContent = "Pick a marble and launch the 1,250m race!";
+      banner.textContent = "Choisissez une bille et lancez la course de 1 250 m.";
       banner.className = "result-banner";
     }
   }
@@ -111,7 +111,7 @@
     resetBtn.disabled = true;
 
     const banner = document.getElementById("mr-result");
-    banner.textContent = "And they're off! Camera tracking the lead pack...";
+    banner.textContent = "C’est parti ! Suivi du groupe de tête…";
     banner.className = "result-banner";
   });
 
@@ -251,10 +251,10 @@
       if (winner.id === pickedId) {
         const payout = VirtuBet.round2(activeBet * 3.84);
         VirtuBet.creditWin(payout);
-        banner.textContent = `${winner.name} wins! You won ${VirtuBet.state.symbol} ${payout.toFixed(2)}!`;
+        banner.textContent = `${winner.name} gagne ! Vous remportez ${payout.toFixed(2)} pièces.`;
         banner.className = "result-banner win";
       } else {
-        banner.textContent = `${winner.name} wins the race! House wins.`;
+        banner.textContent = `${winner.name} remporte la course. La salle conserve la mise.`;
         banner.className = "result-banner loss";
       }
     }

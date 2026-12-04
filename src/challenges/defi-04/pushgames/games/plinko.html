@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Casino 2046 — Plinko</title>
+  <title>Salle de jeux 2046 — Plinko</title>
   <link rel="stylesheet" href="../css/style.css" />
   <script defer src="../js/core.js"></script>
   <script defer src="../js/games/plinko.js"></script>
@@ -14,39 +14,38 @@
   <main class="container">
     <div class="panel-header">
       <h2>Plinko</h2>
-      <span id="plinko-edge-badge" class="edge-badge">House Edge: ~3.8%</span>
     </div>
     <div class="game-layout">
       <div class="controls-card">
         <div class="form-group">
-          <label for="plinko-bet">Next wager per ball</label>
+          <label for="plinko-bet">Mise par bille</label>
           <div class="wager-row">
             <input id="plinko-bet" class="house-wager" type="number" readonly />
-            <button type="button" class="btn-secondary change-wager">Change bet</button>
+            <button type="button" class="btn-secondary change-wager">Mise aléatoire</button>
           </div>
         </div>
 
         <div class="form-group">
-          <label>Risk / Difficulty</label>
+          <label>Risque / difficulté</label>
           <div class="diff-row">
-            <button class="plinko-diff-btn" data-diff="low">Low</button>
-            <button class="plinko-diff-btn active" data-diff="medium">Medium</button>
-            <button class="plinko-diff-btn" data-diff="high">High</button>
+            <button class="plinko-diff-btn" data-diff="low">Faible</button>
+            <button class="plinko-diff-btn active" data-diff="medium">Moyen</button>
+            <button class="plinko-diff-btn" data-diff="high">Élevé</button>
           </div>
         </div>
 
-        <button id="plinko-drop-btn" class="btn-play">🟢 Drop Ball</button>
-        <div class="plinko-hint">Click rapidly to drop multiple balls at once!</div>
-        <div class="history-label" style="margin-top:1rem;">Recent Drops:</div>
+        <button id="plinko-drop-btn" class="btn-play"> Lâcher une bille</button>
+        <div class="plinko-hint">Cliquez plusieurs fois pour lâcher plusieurs billes.</div>
+        <div class="history-label" style="margin-top:1rem;">Dernières billes :</div>
         <div id="plinko-history" class="plinko-history"></div>
       </div>
 
       <div class="stage-card center-stage">
         <canvas id="plinko-canvas" width="520" height="420"></canvas>
-        <div id="plinko-result" class="result-banner">Choose a difficulty and drop a ball!</div>
+        <div id="plinko-result" class="result-banner">Choisissez un niveau de risque et lâchez une bille.</div>
       </div>
     </div>
   </main>
-<script src="../js/minerve.js" data-hint="Each drop costs the wager shown. The bucket your ball lands in determines the return."></script>
+<script src="../js/minerve.js" data-hint="Chaque lancer coûte la mise affichée. La case où tombe la bille détermine le montant récupéré."></script>
 </body>
 </html>
