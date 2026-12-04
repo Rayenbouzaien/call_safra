@@ -1,0 +1,13 @@
+{
+  "name": "bot-casino",
+  "version": "1.0.0",
+  "description": "Reverse captcha: only robots allowed (Nuit de l'Info 2046 casino)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "bot": "node bot/solve.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

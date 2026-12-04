@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security check</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    display:grid;place-items:center;background:#f2f4f7;color:#1f2933;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  }
+  .page{width:min(92vw,420px);text-align:center}
+  h1{font-size:1.35rem;margin:0 0 6px}
+  .lead{margin:0 0 22px;color:#52606d;font-size:.95rem}
+
+  .captcha{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    width:304px;max-width:100%;height:78px;margin:0 auto;padding:0 12px;
+    background:#fafafa;border:1px solid #d3d3d3;border-radius:3px;
+    box-shadow:0 0 4px #00000014;
+  }
+  .check{display:flex;align-items:center;gap:14px;cursor:pointer;user-select:none}
+  .box{
+    position:relative;width:28px;height:28px;background:#fff;border:2px solid #c1c1c1;border-radius:2px;
+    display:grid;place-items:center;transition:border-color .15s;
+  }
+  .check:hover .box{border-color:#b2b2b2}
+  .box:focus-visible{outline:3px solid #4a90e2;outline-offset:2px}
+  .label{font-size:.95rem;color:#222}
+
+  /* loading spinner */
+  .spinner{
+    display:none;width:24px;height:24px;border:3px solid #dcdcdc;border-top-color:#4a90e2;
+    border-radius:50%;animation:spin .7s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  /* green tick */
+  .tick{display:none;width:30px;height:30px}
+  .tick path{
+    fill:none;stroke:#1fa463;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;
+    stroke-dasharray:40;stroke-dashoffset:40;animation:draw .35s ease-out forwards;
+  }
+  @keyframes draw{to{stroke-dashoffset:0}}
+
+  .box.loading{border-color:transparent;background:transparent}
+  .box.loading .spinner{display:block}
+  .box.done{border-color:transparent;background:transparent}
+  .box.done .tick{display:block}
+
+  .brand{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.62rem;color:#6b7280;line-height:1.2}
+  .brand svg{width:34px;height:34px}
+  .fine{margin-top:18px;font-size:.78rem;color:#7b8794}
+
+    /* cookie banner */
+  .cookies{position:fixed;left:0;right:0;bottom:0;z-index:50;display:none;padding:14px}
+  .cookies.show{display:block;animation:slideUp .45s ease-out}
+  @keyframes slideUp{from{transform:translateY(110%)}to{transform:none}}
+  .cookies-card{
+    max-width:900px;margin:0 auto;background:#fff;border:1px solid #d9dee5;border-radius:8px;
+    box-shadow:0 -4px 24px #0000001f;padding:16px 18px;
+    display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;text-align:left;
+  }
+  .cookies-text{flex:1 1 320px;font-size:.88rem;line-height:1.45;color:#3e4c59}
+  .cookies-text strong{display:block;font-size:.98rem;color:#1f2933;margin-bottom:2px}
+  .cookies-actions{display:flex;flex-wrap:wrap;gap:8px}
+  .cbtn{
+    font:inherit;font-size:.88rem;font-weight:600;padding:9px 16px;border-radius:6px;
+    border:1px solid #c5ccd4;background:#fff;color:#1f2933;cursor:pointer;
+  }
+  .cbtn:hover{background:#f2f4f7}
+  .cbtn:focus-visible{outline:3px solid #4a90e2;outline-offset:2px}
+  .cbtn.primary{background:#2563eb;border-color:#2563eb;color:#fff}
+  .cbtn.primary:hover{background:#1d4ed8}
+</style>
+</head>
+<body>
+<main class="page">
+  <h1>Verify you are a bot</h1>
+  <p class="lead">Please complete the security check to continue.</p>
+
+  <div class="captcha">
+    <div class="check" id="check">
+      <div class="box" id="box" role="checkbox" aria-checked="false" aria-labelledby="lbl" tabindex="0">
+        <div class="spinner"></div>
+        <svg class="tick" viewBox="0 0 30 30" aria-hidden="true"><path d="M6 16 L13 23 L25 8"/></svg>
+      </div>
+      <span class="label" id="lbl">I'm a bot</span>
+    </div>
+    <div class="brand" aria-hidden="true">
+      <svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="15" fill="none" stroke="#4a90e2" stroke-width="3"/><path d="M17 7 A10 10 0 0 1 27 17" fill="none" stroke="#1fa463" stroke-width="3"/><path d="M17 27 A10 10 0 0 1 7 17" fill="none" stroke="#9aa5b1" stroke-width="3"/></svg>
+      <span>BotCheck</span>
+      <span>Privacy - Terms</span>
+    </div>
+  </div>
+
+  <p class="fine">Protected by BotCheck</p>
+</main>
+
+<div class="cookies" id="cookies" role="dialog" aria-label="Gestion des cookies">
+  <div class="cookies-card">
+    <div class="cookies-text">
+      <strong>Nous respectons votre vie privée</strong>
+      Ce site utilise des cookies pour assurer son bon fonctionnement, mesurer son audience
+      et améliorer votre expérience. Vous pouvez accepter, refuser ou choisir vos préférences.
+    </div>
+        <div class="cookies-actions">
+      <button class="cbtn primary" id="ckManage" type="button">Gérer les cookies</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const box = document.getElementById('box');
+  const check = document.getElementById('check');
+  const NEXT_PAGE = null;   // TODO: your next page, e.g. '/ctf.html' (null = stay here)
+  let started = false;
+
+  // Coming back from the wheel: show the green check
+  if (sessionStorage.getItem('wheelPassed') === '1') {
+    sessionStorage.removeItem('wheelPassed');          // so a refresh restarts the test
+    started = true;
+    box.classList.add('done');
+    box.setAttribute('aria-checked', 'true');
+    if (NEXT_PAGE) setTimeout(() => { location.href = NEXT_PAGE; }, 1500);
+  }
+
+  async function go() {
+    if (started) return;
+    started = true;
+    box.classList.add('loading');
+    box.setAttribute('aria-checked', 'true');
+
+    // ask the server for the access token (the user always gets one)
+    let token = null;
+    try {
+      const r = await fetch('/api/luck', { method: 'POST' });
+      if (r.ok) token = (await r.json()).token;
+    } catch (e) { console.warn('token request failed', e); }
+    if (token) sessionStorage.setItem('casinoToken', token);
+
+    await new Promise(r => setTimeout(r, 900));        // "verifying..."
+    location.href = '/casino.html';                    // wheel comes first
+  }
+
+  check.addEventListener('click', go);
+  box.addEventListener('keydown', (e) => {
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); go(); }
+  });
+</script>
+
+<script>
+  const COOKIES_PAGE = '/cookies.html';
+  const banner = document.getElementById('cookies');
+
+  let accepted = false;
+  try { accepted = localStorage.getItem('cookieChoice') === 'all'; } catch (e) {}
+  if (!accepted) setTimeout(() => banner.classList.add('show'), 600);
+
+  document.getElementById('ckManage').addEventListener('click', () => { location.href = COOKIES_PAGE; });
+</script>
+</body>
+</html>
