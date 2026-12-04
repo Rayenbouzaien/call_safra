@@ -611,9 +611,6 @@ function navigate(path, { replace = false } = {}) {
 
 // ---------------------------------------------------------------- start
 export async function start() {
-  // A fresh visit always opens the museum first, even from a /defi/N link or a reload
-  // inside a challenge: the visitor enters a challenge from its card in the museum.
-  if (/^\/defi\//.test(location.pathname)) history.replaceState({}, "", "/");
   render();
   atmos = buildAtmosphere($("#atmos"));
   owl = createOwl($("#owl"), { onGo: (n) => goTo(n), getChapter: () => state.era || 1 });
