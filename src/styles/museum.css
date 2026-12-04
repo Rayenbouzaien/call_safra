@@ -229,9 +229,12 @@ h3 { font-family: var(--font-body); font-size: 18px; font-weight: 500; line-heig
 dialog { max-width: min(92vw, 34rem); max-height: min(88svh, 48rem); overflow: auto; overscroll-behavior: contain; padding: 24px; background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: calc(var(--radius) + 6px); box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45); }
 dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
 dialog form { display: grid; gap: 16px; }
-#challenge-layer { position: fixed; inset: 0; z-index: 60; overflow: auto; background: #000; }
+#challenge-layer { position: fixed; inset: 0; z-index: 60; overflow: auto; background: #000; opacity: 1; transition: opacity .6s ease; }
+#challenge-layer.is-leaving { opacity: 0; pointer-events: none; }
+#challenge-layer.challenge-layer--no-back > .back { display: none; }
 #challenge-layer[hidden] { display: none; }
 .back { position: fixed; top: 12px; left: 12px; z-index: 70; min-height: 44px; padding: 0 16px; font: 500 14px/1 system-ui, sans-serif; background: #fff; color: #000; border: 1px solid #000; border-radius: 8px; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { #challenge-layer { transition-duration: .01ms; } }
 .err { color: #fff; padding: 96px 32px; }
 
 /* ───────── Era backdrops: library, then casino, then the city ─────────

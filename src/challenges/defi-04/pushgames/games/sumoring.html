@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Casino 2046 — Sumo Ring</title>
+  <title>Salle de jeux 2046 — Cercle de sumo</title>
   <link rel="stylesheet" href="../css/style.css" />
   <script defer src="../js/core.js"></script>
   <script defer src="../js/games/sumoring.js"></script>
@@ -13,39 +13,38 @@
 
   <main class="container">
     <div class="panel-header">
-      <h2>Sumo Ball Royale</h2>
-      <span class="edge-badge">House Edge: 4.0% (Pays 3.84x)</span>
+      <h2>Royale de sumo</h2>
     </div>
     <div class="game-layout">
       <div class="controls-card">
         <div class="form-group">
-          <label for="sumo-bet">Next wager</label>
+          <label for="sumo-bet">Mise suivante</label>
           <div class="wager-row">
             <input id="sumo-bet" class="house-wager" type="number" readonly />
-            <button type="button" class="btn-secondary change-wager">Change bet</button>
+            <button type="button" class="btn-secondary change-wager">Mise aléatoire</button>
           </div>
         </div>
         <div class="form-group">
-          <label>Pick Last Survivor (3.84x)</label>
+          <label>Choisissez la dernière bille</label>
           <div class="four-pick-grid">
-            <button class="sumo-pick-btn active" data-id="0">🔴 Red</button>
-            <button class="sumo-pick-btn" data-id="1">🔵 Blue</button>
-            <button class="sumo-pick-btn" data-id="2">🟢 Green</button>
-            <button class="sumo-pick-btn" data-id="3">🟡 Gold</button>
+            <button class="sumo-pick-btn active" data-id="0"> Rouge</button>
+            <button class="sumo-pick-btn" data-id="1"> Bleu</button>
+            <button class="sumo-pick-btn" data-id="2"> Vert</button>
+            <button class="sumo-pick-btn" data-id="3"> Jaune</button>
           </div>
         </div>
         <div class="wf-utility-row">
-          <button id="sumo-start-btn" class="btn-play">💥 Start Sumo</button>
-          <button id="sumo-reset-btn" class="btn-secondary">🔄 Reset</button>
+          <button id="sumo-start-btn" class="btn-play"> Lancer le sumo</button>
+          <button id="sumo-reset-btn" class="btn-secondary"> Réinitialiser</button>
         </div>
       </div>
 
       <div class="stage-card center-stage">
         <canvas id="sumo-canvas" width="440" height="400"></canvas>
-        <div id="sumo-result" class="result-banner">Last ball remaining inside the shrinking ring wins!</div>
+        <div id="sumo-result" class="result-banner">La dernière bille dans le cercle rétrécissant gagne.</div>
       </div>
     </div>
   </main>
-<script src="../js/minerve.js" data-hint="Pick a ball before the ring starts shrinking. The last ball inside wins."></script>
+<script src="../js/minerve.js" data-hint="Choisissez une bille avant que le cercle rétrécisse. La dernière bille encore à l’intérieur gagne."></script>
 </body>
 </html>

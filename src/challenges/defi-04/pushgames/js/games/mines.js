@@ -36,9 +36,9 @@
     document.getElementById("mines-current-mult").textContent = `${curr.toFixed(2)}x`;
     document.getElementById("mines-next-mult").textContent =
       minesState.revealed < 25 - minesState.minesCount ? `${next.toFixed(2)}x` : "MAX";
-    document.getElementById("mines-payout").textContent = `${VirtuBet.state.symbol} ${VirtuBet.round2(
+    document.getElementById("mines-payout").textContent = `${VirtuBet.round2(
       minesState.bet * curr
-    ).toFixed(2)}`;
+    ).toFixed(2)} pièces`;
   }
 
   document.getElementById("mines-start-btn").addEventListener("click", () => {
@@ -59,7 +59,7 @@
     document.getElementById("mines-start-btn").classList.add("hidden");
     document.getElementById("mines-cashout-btn").classList.remove("hidden");
     document.getElementById("mines-cashout-btn").disabled = true;
-    document.getElementById("mines-result").textContent = "Pick a tile!";
+    document.getElementById("mines-result").textContent = "Choisissez une case.";
     document.getElementById("mines-result").className = "result-banner";
 
     buildMinesGrid();
@@ -76,10 +76,10 @@
       document.getElementById("mines-start-btn").classList.remove("hidden");
       document.getElementById("mines-cashout-btn").classList.add("hidden");
       const banner = document.getElementById("mines-result");
-      banner.textContent = "💥 BOOM! You hit a mine.";
+      banner.textContent = "Aïe ! Vous avez trouvé une mine.";
       banner.className = "result-banner loss";
     } else {
-      tile.textContent = "💎";
+      tile.textContent = "GEMME";
       tile.classList.add("safe");
       minesState.revealed++;
       document.getElementById("mines-cashout-btn").disabled = false;
@@ -96,7 +96,7 @@
       const idx = parseInt(t.dataset.index, 10);
       t.disabled = true;
       if (minesState.bombs.has(idx)) {
-        t.textContent = "💣";
+        t.textContent = "MINE";
         t.classList.add("bomb");
       }
     });
@@ -113,7 +113,7 @@
     document.getElementById("mines-start-btn").classList.remove("hidden");
     document.getElementById("mines-cashout-btn").classList.add("hidden");
     const banner = document.getElementById("mines-result");
-    banner.textContent = `Cashed out at ${mult.toFixed(2)}x — Won ${VirtuBet.state.symbol} ${payout.toFixed(2)}!`;
+    banner.textContent = `Gain récupéré à ${mult.toFixed(2)}× : ${payout.toFixed(2)} pièces.`;
     banner.className = "result-banner win";
   }
 

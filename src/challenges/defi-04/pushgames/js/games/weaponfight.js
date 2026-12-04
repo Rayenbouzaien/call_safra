@@ -1,20 +1,20 @@
 (function () {
   const WEAPONS = {
-    sword:   { id: "sword",   name: "⚔️ Sword",         desc: "+10% spin speed per hit",      hp: 100, speed: 255, reach: 45, spin: 3.8, dmg: 10, cd: 0.26, wRadius: 10 },
-    daggers: { id: "daggers", name: "🗡️ Twin Daggers",  desc: "Dual blades + 15% speed",      hp: 100, speed: 295, reach: 34, spin: 4.8, dmg: 6,  cd: 0.18, wRadius: 8, dual: true },
-    spear:   { id: "spear",   name: "🔱 Spear",         desc: "Longest reach poke",           hp: 100, speed: 250, reach: 62, spin: 2.9, dmg: 11, cd: 0.31, wRadius: 9 },
-    axe:     { id: "axe",     name: "🪓 Heavy Axe",     desc: "16 dmg + big knockback",       hp: 100, speed: 245, reach: 47, spin: 2.6, dmg: 16, cd: 0.39, wRadius: 12, knockback: 180 },
-    shield:  { id: "shield",  name: "🛡️ Spiked Shield", desc: "Tank: starts with 120 HP",     hp: 120, speed: 245, reach: 39, spin: 3.4, dmg: 9,  cd: 0.27, wRadius: 12 },
-    scythe:  { id: "scythe",  name: "🌙 Scythe",        desc: "Lifesteal: +3 HP per hit",     hp: 100, speed: 255, reach: 51, spin: 3.2, dmg: 10, cd: 0.30, wRadius: 10, lifesteal: 3 },
-    shock:   { id: "shock",   name: "⚡ Shock Orb",     desc: "Every 3rd hit zaps +7 dmg",    hp: 100, speed: 260, reach: 48, spin: 4.0, dmg: 8,  cd: 0.26, wRadius: 10, zapEvery: 3 },
+    sword:   { id: "sword",   name: "Épée",               desc: "+10 % de rotation par touche",     hp: 100, speed: 255, reach: 45, spin: 3.8, dmg: 10, cd: 0.26, wRadius: 10 },
+    daggers: { id: "daggers", name: "Doubles dagues",      desc: "Deux lames rapides",             hp: 100, speed: 295, reach: 34, spin: 4.8, dmg: 6,  cd: 0.18, wRadius: 8, dual: true },
+    spear:   { id: "spear",   name: "Lance",              desc: "Longue portée",                  hp: 100, speed: 250, reach: 62, spin: 2.9, dmg: 11, cd: 0.31, wRadius: 9 },
+    axe:     { id: "axe",     name: "Hache lourde",       desc: "Dégâts et recul élevés",         hp: 100, speed: 245, reach: 47, spin: 2.6, dmg: 16, cd: 0.39, wRadius: 12, knockback: 180 },
+    shield:  { id: "shield",  name: "Bouclier à pointes", desc: "Commence avec 120 PV",           hp: 120, speed: 245, reach: 39, spin: 3.4, dmg: 9,  cd: 0.27, wRadius: 12 },
+    scythe:  { id: "scythe",  name: "Faux",               desc: "Récupère 3 PV à chaque touche",  hp: 100, speed: 255, reach: 51, spin: 3.2, dmg: 10, cd: 0.30, wRadius: 10, lifesteal: 3 },
+    shock:   { id: "shock",   name: "Orbe électrique",   desc: "Une touche sur trois ajoute des dégâts", hp: 100, speed: 260, reach: 48, spin: 4.0, dmg: 8,  cd: 0.26, wRadius: 10, zapEvery: 3 },
   };
   const WEAPON_KEYS = Object.keys(WEAPONS);
 
   const FIGHTER_SLOTS = [
-    { side: "red",   label: "🔴 Red",   color: "#ef4444", glow: "rgba(239,68,68,0.45)",  defWeapon: "sword" },
-    { side: "blue",  label: "🔵 Blue",  color: "#3b82f6", glow: "rgba(59,130,246,0.45)", defWeapon: "scythe" },
-    { side: "green", label: "🟢 Green", color: "#22c55e", glow: "rgba(34,197,94,0.45)",  defWeapon: "axe" },
-    { side: "gold",  label: "🟡 Gold",  color: "#eab308", glow: "rgba(234,179,8,0.45)",  defWeapon: "shock" },
+    { side: "red",   label: "Rouge",   color: "#ef4444", glow: "rgba(239,68,68,0.45)",  defWeapon: "sword" },
+    { side: "blue",  label: "Bleu",  color: "#3b82f6", glow: "rgba(59,130,246,0.45)", defWeapon: "scythe" },
+    { side: "green", label: "Vert", color: "#22c55e", glow: "rgba(34,197,94,0.45)",  defWeapon: "axe" },
+    { side: "gold",  label: "Jaune",  color: "#eab308", glow: "rgba(234,179,8,0.45)",  defWeapon: "shock" },
   ];
 
   const canvas = document.getElementById("arena-canvas");
@@ -24,17 +24,15 @@
 
   const startBtn = document.getElementById("wf-start-btn");
   const resetBtn = document.getElementById("wf-reset-btn");
-  const randomBtn = document.getElementById("wf-random-btn");
-  const speedBtn = document.getElementById("wf-speed-btn");
 
   let ballCount = 2;
   let pickedSide = "red";
-  let speedMult = 1;
+  const speedMult = 2;
   let fighting = false;
   let animId = null;
   let activeBet = 0;
 
-  let chosenWeapons = { red: "sword", blue: "scythe", green: "axe", gold: "shock" };
+  let chosenWeapons = {};
   let fighters = [];
   let particles = [];
   let floatingTexts = [];
@@ -43,57 +41,17 @@
   let clashCd = 0;
 
   function getMultiplier() {
-    // Exact 4.0% House Edge across 2, 3, and 4 ball modes: (1/N) * (0.96 * N) = 0.96
     return VirtuBet.round2(0.96 * ballCount);
   }
 
   function rebuildControls() {
     const activeSlots = FIGHTER_SLOTS.slice(0, ballCount);
-    if (!activeSlots.some((s) => s.side === pickedSide)) pickedSide = "red";
-
-    const mult = getMultiplier();
-    document.getElementById("wf-edge-badge").textContent = `House Edge: 4.0% (Pays ${mult.toFixed(2)}x)`;
-
-    // Pick buttons
-    const pickGrid = document.getElementById("wf-pick-grid");
-    pickGrid.innerHTML = activeSlots
-      .map((s) => `<button class="wf-pick-btn ${s.side}-pick ${s.side === pickedSide ? "active" : ""}" data-side="${s.side}">${s.label} (${mult.toFixed(2)}x)</button>`)
-      .join("");
-
-    pickGrid.querySelectorAll(".wf-pick-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (fighting) return;
-        pickGrid.querySelectorAll(".wf-pick-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        pickedSide = btn.dataset.side;
-      });
-    });
-
-    // Weapon dropdowns
-    const wConfig = document.getElementById("wf-weapons-config");
-    wConfig.innerHTML = activeSlots
-      .map((s) => {
-        const opts = WEAPON_KEYS.map(
-          (k) => `<option value="${k}" ${chosenWeapons[s.side] === k ? "selected" : ""}>${WEAPONS[k].name}</option>`
-        ).join("");
-        return `<div class="form-group"><label>${s.label} Weapon</label><select class="wf-weapon-sel" data-side="${s.side}">${opts}</select></div>`;
-      })
-      .join("");
-
-    wConfig.querySelectorAll(".wf-weapon-sel").forEach((sel) => {
-      sel.addEventListener("change", () => {
-        chosenWeapons[sel.dataset.side] = sel.value;
-        if (!fighting) resetPreview(false);
-      });
-    });
-
-    // HUD bars
     document.getElementById("wf-hud-grid").innerHTML = activeSlots
       .map((s) => `
         <div class="hud-side">
           <div class="hud-top">
             <span id="hud-name-${s.side}">${WEAPONS[chosenWeapons[s.side]].name}</span>
-            <span id="hud-hp-${s.side}">100/100</span>
+            <span id="hud-hp-${s.side}">${WEAPONS[chosenWeapons[s.side]].hp}/${WEAPONS[chosenWeapons[s.side]].hp}</span>
           </div>
           <div class="hp-bar-wrap">
             <div id="hud-bar-${s.side}" class="hp-bar-fill" style="width:100%; background:${s.color};"></div>
@@ -103,35 +61,9 @@
       .join("");
   }
 
-  document.querySelectorAll(".wf-mode-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      if (fighting) return;
-      document.querySelectorAll(".wf-mode-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      ballCount = parseInt(btn.dataset.count, 10);
-      rebuildControls();
-      resetPreview(true);
-    });
-  });
-
-  speedBtn.addEventListener("click", () => {
-    speedMult = speedMult === 1 ? 2 : 1;
-    speedBtn.textContent = `⚡ Speed: ${speedMult}x`;
-  });
-
-  randomBtn.addEventListener("click", () => {
-    if (fighting) return;
-    FIGHTER_SLOTS.slice(0, ballCount).forEach((s) => {
-      chosenWeapons[s.side] = WEAPON_KEYS[Math.floor(Math.random() * WEAPON_KEYS.length)];
-    });
-    rebuildControls();
-    resetPreview(false);
-  });
-
   resetBtn.addEventListener("click", () => {
     if (!fighting) resetPreview(true);
   });
-
   function createFighter(slot, x, y, moveAngle) {
     const w = WEAPONS[chosenWeapons[slot.side]];
     return {
@@ -157,6 +89,35 @@
     };
   }
 
+  function randomSpawns(count, radius) {
+    const points = [];
+    const minX = arenaMargin + radius + 8;
+    const maxX = W - arenaMargin - radius - 8;
+    const minY = arenaMargin + radius + 8;
+    const maxY = H - arenaMargin - radius - 8;
+    const minGap = radius * 2 + 28;
+
+    for (let i = 0; i < count; i++) {
+      let point;
+      for (let attempt = 0; attempt < 100; attempt++) {
+        const candidate = {
+          x: minX + Math.random() * (maxX - minX),
+          y: minY + Math.random() * (maxY - minY),
+        };
+        if (points.every((other) => Math.hypot(candidate.x - other.x, candidate.y - other.y) >= minGap)) {
+          point = candidate;
+          break;
+        }
+      }
+      if (!point) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.35;
+        point = { x: W / 2 + Math.cos(angle) * 115, y: H / 2 + Math.sin(angle) * 82 };
+      }
+      points.push(point);
+    }
+    return points;
+  }
+
   function resetPreview(clearBanner = true) {
     if (animId) cancelAnimationFrame(animId);
     animId = null;
@@ -167,15 +128,19 @@
     elapsed = 0;
     clashCd = 0;
 
-    const spawns = {
-      2: [[W * 0.25, H * 0.5], [W * 0.75, H * 0.5]],
-      3: [[W * 0.5, H * 0.24], [W * 0.25, H * 0.72], [W * 0.75, H * 0.72]],
-      4: [[W * 0.25, H * 0.28], [W * 0.75, H * 0.28], [W * 0.25, H * 0.72], [W * 0.75, H * 0.72]],
-    };
-
+    ballCount = 2 + Math.floor(Math.random() * 3);
     const activeSlots = FIGHTER_SLOTS.slice(0, ballCount);
+    chosenWeapons = Object.fromEntries(activeSlots.map((slot) => [
+      slot.side,
+      WEAPON_KEYS[Math.floor(Math.random() * WEAPON_KEYS.length)],
+    ]));
+    pickedSide = activeSlots[Math.floor(Math.random() * activeSlots.length)].side;
+    rebuildControls();
+
+    const radius = ballCount >= 3 ? 20 : 23;
+    const spawns = randomSpawns(ballCount, radius);
     fighters = activeSlots.map((slot, i) =>
-      createFighter(slot, spawns[ballCount][i][0], spawns[ballCount][i][1], Math.random() * Math.PI * 2)
+      createFighter(slot, spawns[i].x, spawns[i].y, Math.random() * Math.PI * 2)
     );
 
     document.getElementById("wf-weapon-info").innerHTML = activeSlots
@@ -184,21 +149,22 @@
         return `<div><strong>${s.label} (${w.name}):</strong> ${w.desc}</div>`;
       })
       .join("");
+    document.getElementById("wf-match-info").textContent =
+      `Affrontement aléatoire : ${ballCount} combattants. Votre camp tiré au sort : ${activeSlots.find((slot) => slot.side === pickedSide).label}.`;
 
     const vs = document.getElementById("hud-vs-badge");
-    vs.textContent = "READY";
+    vs.textContent = "PRÊT";
     vs.classList.remove("sudden-death");
 
     if (clearBanner) {
       const banner = document.getElementById("wf-result");
-      banner.textContent = `Choose mode (${ballCount} Balls), pick your fighter, and start!`;
+      banner.textContent = `Affrontement aléatoire de ${ballCount} combattants prêt. Vitesse fixe : 2×.`;
       banner.className = "result-banner";
     }
 
     updateHUD();
     drawArena();
   }
-
   function updateHUD() {
     fighters.forEach((f) => {
       const nameEl = document.getElementById(`hud-name-${f.side}`);
@@ -408,10 +374,7 @@
   function setControlsDisabled(disabled) {
     startBtn.disabled = disabled;
     resetBtn.disabled = disabled;
-    randomBtn.disabled = disabled;
-    document.querySelectorAll(".wf-mode-btn, .wf-weapon-sel").forEach((el) => { el.disabled = disabled; });
   }
-
   startBtn.addEventListener("click", () => {
     if (fighting) return;
     const bet = parseFloat(document.getElementById("wf-bet").value);
@@ -422,9 +385,9 @@
     fighting = true;
     setControlsDisabled(true);
 
-    document.getElementById("hud-vs-badge").textContent = `${ballCount}-BALL FIGHT`;
+    document.getElementById("hud-vs-badge").textContent = `COMBAT À ${ballCount} BILLES`;
     const banner = document.getElementById("wf-result");
-    banner.textContent = `Fight in progress! You backed ${pickedSide.toUpperCase()}...`;
+    banner.textContent = `Combat en cours ! Votre camp : ${pickedSide.toUpperCase()}…`;
     banner.className = "result-banner";
 
     let last = performance.now();
@@ -436,7 +399,7 @@
 
       if (elapsed > 20) {
         const badge = document.getElementById("hud-vs-badge");
-        badge.textContent = "SUDDEN DEATH";
+        badge.textContent = "DERNIER EN JEU";
         badge.classList.add("sudden-death");
         arenaMargin = Math.min(85, 10 + (elapsed - 20) * 4.5);
       }
@@ -508,14 +471,13 @@
     if (winner && winner.side === pickedSide) {
       const payout = VirtuBet.round2(activeBet * mult);
       VirtuBet.creditWin(payout);
-      banner.textContent = `${winner.label} (${winner.weapon.name}) WINS! You won ${VirtuBet.state.symbol} ${payout.toFixed(2)}!`;
+      banner.textContent = `${winner.label} (${winner.weapon.name}) gagne ! Vous remportez ${VirtuBet.state.symbol} ${payout.toFixed(2)}.`;
       banner.className = "result-banner win";
     } else {
-      banner.textContent = `${winner ? `${winner.label} (${winner.weapon.name})` : "No one"} WINS! House takes the bet.`;
+      banner.textContent = `${winner ? `${winner.label} (${winner.weapon.name})` : "Personne"} gagne ! La salle conserve la mise.`;
       banner.className = "result-banner loss";
     }
   }
 
-  rebuildControls();
   resetPreview(true);
 })();

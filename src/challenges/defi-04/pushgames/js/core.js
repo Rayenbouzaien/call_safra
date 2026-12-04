@@ -3,7 +3,7 @@
   const previousWalletKey = "casino2046:wallet:v2";
   const startingBalance = 1000;
   const round2 = (amount) => Math.round(amount * 100) / 100;
-  const state = { balance: startingBalance, wagered: 0, symbol: "🪙" };
+  const state = { balance: startingBalance, wagered: 0, symbol: "pièces" };
   const wager = document.querySelector(".house-wager");
   const change = document.querySelector(".change-wager");
 
@@ -41,16 +41,16 @@
     const isLobby = mount.dataset.page === "Lobby";
     mount.innerHTML = `
       <header class="topbar">
-        <div class="brand"><span class="brand-title">Casino 2046</span></div>
+        <div class="brand"><span class="brand-title">Salle de jeux 2046</span></div>
         <div class="topbar-left">
-          ${isLobby ? "" : '<a href="../index.html" class="btn-lobby">Game tables</a>'}
-          <div class="currency-widget" aria-label="Virtual coin balance">
-            <span aria-hidden="true">🪙</span><strong id="balance-display"></strong><span>coins</span>
+          ${isLobby ? "" : '<a href="../index.html" class="btn-lobby">Tables de jeu</a>'}
+          <div class="currency-widget" aria-label="Solde de pièces virtuelles">
+            <strong id="balance-display"></strong><span>pièces</span>
           </div>
         </div>
         <div class="session-stats">
-          <div class="stat-item"><span class="stat-label">Wagered</span><span id="stat-wagered" class="stat-value"></span></div>
-          <div class="stat-item"><span class="stat-label">Net P/L</span><span id="stat-profit" class="stat-value"></span></div>
+          <div class="stat-item"><span class="stat-label">Mises</span><span id="stat-wagered" class="stat-value"></span></div>
+          <div class="stat-item"><span class="stat-label">Bilan net</span><span id="stat-profit" class="stat-value"></span></div>
         </div>
       </header>`;
   }
@@ -68,7 +68,7 @@
 
   function updateUI() {
     const profit = round2(state.balance - startingBalance);
-    document.getElementById("balance-display").textContent = state.balance.toLocaleString("en-US", { maximumFractionDigits: 2 });
+    document.getElementById("balance-display").textContent = state.balance.toLocaleString("fr-FR", { maximumFractionDigits: 2 });
     document.getElementById("stat-wagered").textContent = state.wagered.toFixed(2);
     const profitDisplay = document.getElementById("stat-profit");
     profitDisplay.textContent = (profit >= 0 ? "+" : "") + profit.toFixed(2);
@@ -83,40 +83,16 @@
 
   function bindWagerEditor() {
     if (!wager) return;
-    const dialog = document.createElement("dialog");
-    dialog.className = "wager-dialog";
-    dialog.setAttribute("aria-labelledby", "wager-title");
-    dialog.innerHTML = `
-      <form>
-        <h2 id="wager-title">Change bet</h2>
-        <label for="wager-draft">Amount in virtual coins</label>
-        <input id="wager-draft" type="number" min="0.01" step="0.01" required autofocus>
-        <p class="wager-limit"></p>
-        <div class="wager-actions">
-          <button type="submit" class="btn-primary">Use amount</button>
-          <button type="button" class="btn-secondary" data-cancel>Cancel</button>
-        </div>
-      </form>`;
-    document.body.append(dialog);
-    const draft = dialog.querySelector("input");
-    const limit = dialog.querySelector(".wager-limit");
-    function updateLimit() {
-      draft.max = wager.max;
-      limit.textContent = "Available: " + Number(wager.max).toFixed(2) + " coins";
-    }
+    change.textContent = "Mise aléatoire";
     change.addEventListener("click", () => {
-      updateLimit();
-      draft.value = wager.value;
-      dialog.showModal();
-      draft.select();
-    });
-    dialog.querySelector("[data-cancel]").addEventListener("click", () => dialog.close());
-    dialog.querySelector("form").addEventListener("submit", event => {
-      event.preventDefault();
-      updateLimit();
-      if (!draft.reportValidity()) return;
-      wager.value = draft.valueAsNumber;
-      dialog.close();
+      const available = Number(wager.max);
+      if (!Number.isFinite(available) || available <= 0) return;
+      const current = Number(wager.value);
+      const next = drawWager(available);
+      const maxWholeCoins = Math.min(50, Math.floor(available));
+      wager.value = next === current && maxWholeCoins > 1
+        ? (next >= maxWholeCoins ? 1 : next + 1)
+        : next;
     });
   }
 
@@ -124,13 +100,16 @@
     readWallet();
     if (!Number.isFinite(amount) || amount <= 0 || amount > state.balance) {
       updateUI();
-      alert(state.balance === 0 ? "Your purse is empty." : "Choose an amount within your available coins.");
+      alert(state.balance === 0 ? "Votre réserve est vide." : "Choisissez un montant inférieur ou égal à votre solde.");
       return false;
     }
     state.balance = round2(state.balance - amount);
     state.wagered = round2(state.wagered + amount);
     if (wager && wager.id !== "roulette-chip") setNextWager(state.balance);
     saveWallet();
+    document.dispatchEvent(new CustomEvent("casino:gamble", {
+      detail: { amount, balance: state.balance }
+    }));
     return true;
   }
 

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Casino 2046 · Game tables</title>
+  <title>Salle de jeux 2046 · Tables de jeu</title>
   <link rel="stylesheet" href="css/style.css" />
   <script defer src="js/core.js"></script>
 </head>
@@ -12,112 +12,96 @@
 
   <main class="container">
     <section class="lobby-hero">
-      <p class="inscription">Musée 2006–2046 &nbsp; / &nbsp; Gaming wing</p>
-      <h1>The gaming tables</h1>
-      <p>Choose a table. Keep the suggested wager or set your own.</p>
+      <p class="inscription">Musée 2006–2046 &nbsp; / &nbsp; Aile des jeux</p>
+      <h1>Salle de jeux 2046</h1>
+      <p>Choisissez une table et découvrez les jeux de la salle.</p>
     </section>
 
-    <section class="lobby-grid" aria-label="Game tables">
+    <section class="lobby-carousel" aria-label="Sélection des jeux" aria-roledescription="carrousel">
+      <div class="carousel-controls">
+        <p class="carousel-status" id="carousel-status" aria-live="polite"></p>
+        <button class="carousel-random" id="carousel-random" type="button">Choisir au hasard</button>
+      </div>
+      <div class="carousel-stage">
+        <button class="carousel-arrow carousel-arrow-prev" id="carousel-prev" type="button" aria-label="Jeux précédents">←</button>
+        <div class="carousel-viewport" id="carousel-viewport" tabindex="0" aria-label="Faites défiler les jeux">
+          <div class="lobby-grid" id="game-track">
       <a href="games/roulette.html" class="game-card featured-card">
-        <div class="card-top">
-          <span class="card-icon">🎡</span>
-          <span class="edge-badge">2.7% Edge</span>
-        </div>
-        <h3>European Roulette</h3>
-        <p>Animated 37-pocket wheel, orbiting ball physics, and full casino felt table with chip stacks.</p>
-        <span class="card-cta">Play Roulette →</span>
+        <img class="card-image" src="../assets/games/roulette.png" alt="" />
+        <h3>Roulette européenne</h3>
+        <p>Une roulette animée à 37 cases, avec une bille qui tourne autour du plateau.</p>
+        <span class="card-cta">Jouer à la roulette →</span>
       </a>
 
       <a href="games/dice.html" class="game-card">
-        <div class="card-top">
-          <span class="card-icon">🎲</span>
-          <span class="edge-badge">2.0% Edge</span>
-        </div>
-        <h3>Dice</h3>
-        <p>Customize your win chance from 2% to 95% and roll over or under your target.</p>
-        <span class="card-cta">Play Dice →</span>
+        <img class="card-image" src="../assets/games/dice.png" alt="" />
+        <h3>Dés</h3>
+        <p>Réglez la probabilité de réussite, puis lancez les dés au-dessus ou au-dessous de votre cible.</p>
+        <span class="card-cta">Lancer les dés →</span>
       </a>
 
       <a href="games/mines.html" class="game-card">
-        <div class="card-top">
-          <span class="card-icon">💣</span>
-          <span class="edge-badge">3.0% Edge</span>
-        </div>
+        <img class="card-image" src="../assets/games/mines.png" alt="" />
         <h3>Mines</h3>
-        <p>Uncover gems on a 5×5 grid to climb the multiplier ladder—cash out before hitting a bomb.</p>
-        <span class="card-cta">Play Mines →</span>
+        <p>Ouvrez les cases pour trouver des gemmes et arrêtez-vous avant de toucher une mine.</p>
+        <span class="card-cta">Explorer la grille →</span>
       </a>
 
       <a href="games/coinflip.html" class="game-card">
-        <div class="card-top">
-          <span class="card-icon">🪙</span>
-          <span class="edge-badge">4.0% Edge</span>
-        </div>
-        <h3>Coin Flip</h3>
-        <p>Classic 50/50 Heads or Tails flip paying 1.92x on every win.</p>
-        <span class="card-cta">Play Coin Flip →</span>
+        <img class="card-image" src="../assets/games/coin.png" alt="" />
+        <h3>Pile ou face</h3>
+        <p>Choisissez un côté de la pièce et voyez lequel apparaît au lancer.</p>
+        <span class="card-cta">Lancer la pièce →</span>
       </a>
 
       <a href="games/slots.html" class="game-card">
-        <div class="card-top">
-          <span class="card-icon">🎰</span>
-          <span class="edge-badge">5.0% Edge</span>
-        </div>
-        <h3>Slots</h3>
-        <p>3-reel weighted slot machine calibrated to 95% RTP with an 800x Diamond jackpot.</p>
-        <span class="card-cta">Play Slots →</span>
+        <img class="card-image" src="../assets/games/slot.png" alt="" />
+        <h3>Machines à sous</h3>
+        <p>Faites tourner trois rouleaux et découvrez les combinaisons qui s’alignent.</p>
+        <span class="card-cta">Faire tourner →</span>
       </a>
 
       <a href="games/weaponfight.html" class="game-card featured-card">
-        <div class="card-top">
-          <span class="card-icon">⚔️</span>
-          <span class="edge-badge">4.0% Edge</span>
-        </div>
-        <h3>Weapon Ball Arena</h3>
-        <p>7 unique weapons clash in a live physics arena. Pick Red or Blue and watch them brawl!</p>
-        <span class="card-cta">Enter Arena →</span>
+        <img class="card-image" src="../assets/games/ballfight.png" alt="" />
+        <h3>Arène des combattants</h3>
+        <p>Des combattants et leurs armes s’affrontent dans une arène au résultat imprévisible.</p>
+        <span class="card-cta">Entrer dans l’arène →</span>
       </a>
+
       <a href="games/plinko.html" class="game-card">
-        <div class="card-top">
-          <span class="card-icon">🎯</span>
-          <span class="edge-badge">~3.8% Edge</span>
-        </div>
+        <img class="card-image" src="../assets/games/pinko.png" alt="" />
         <h3>Plinko</h3>
-        <p>Drop physics balls down a glowing pegboard and aim for the 18x corner buckets.</p>
-        <span class="card-cta">Play Plinko →</span>
+        <p>Lâchez une bille sur le plateau à chevilles et suivez sa descente jusqu’aux cases de résultat.</p>
+        <span class="card-cta">Lâcher une bille →</span>
       </a>
 
       <a href="games/marblerace.html" class="game-card">
-        <div class="card-top">
-          <span class="card-icon">🏎️</span>
-          <span class="edge-badge">4.0% Edge</span>
-        </div>
-        <h3>Marble Race</h3>
-        <p>4 marbles battle through spinning blades, bumpers, and boost pads to the finish line.</p>
-        <span class="card-cta">Watch & Bet →</span>
+        <img class="card-image" src="../assets/games/marble.png" alt="" />
+        <h3>Course de billes</h3>
+        <p>Quatre billes traversent des lames, des bumpers et des accélérateurs jusqu’à l’arrivée.</p>
+        <span class="card-cta">Voir la course →</span>
       </a>
 
       <a href="games/sumoring.html" class="game-card">
-        <div class="card-top">
-          <span class="card-icon">🌀</span>
-          <span class="edge-badge">4.0% Edge</span>
-        </div>
-        <h3>Sumo Ball Royale</h3>
-        <p>4 balls smash each other inside a shrinking arena ring. Last survivor pays 3.84x!</p>
-        <span class="card-cta">Enter Ring →</span>
+        <img class="card-image" src="../assets/games/sumo.png" alt="" />
+        <h3>Royale de sumo</h3>
+        <p>Les billes se poussent hors d’un cercle qui rétrécit. La dernière à rester dedans gagne.</p>
+        <span class="card-cta">Entrer dans le cercle →</span>
       </a>
 
       <a href="games/crash.html" class="game-card">
-        <div class="card-top">
-          <span class="card-icon">🚀</span>
-          <span class="edge-badge">3.0% Edge</span>
-        </div>
-        <h3>Rocket Crash</h3>
-        <p>Ride the exponential multiplier curve and cash out before the rocket explodes.</p>
-        <span class="card-cta">Launch Rocket →</span>
+        <img class="card-image" src="../assets/games/rocket.png" alt="" />
+        <h3>Crash de fusée</h3>
+        <p>Suivez le multiplicateur qui grimpe et récupérez votre mise avant l’arrêt de la fusée.</p>
+        <span class="card-cta">Lancer la fusée →</span>
       </a>
+          </div>
+        </div>
+        <button class="carousel-arrow carousel-arrow-next" id="carousel-next" type="button" aria-label="Jeux suivants">→</button>
+      </div>
     </section>
   </main>
-<script src="js/minerve.js" data-hint="You start with 1,000 coins. Choose a table to see its rules and the next wager before you play."></script>
+  <script src="js/minerve.js" data-hint="Vous commencez avec 1 000 pièces virtuelles. Choisissez une table et consultez les règles avant de jouer."></script>
+  <script defer src="js/lobby-carousel.js"></script>
 </body>
 </html>

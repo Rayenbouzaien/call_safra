@@ -1,10 +1,10 @@
 <!-- games/mines.html -->
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Casino 2046 — Mines</title>
+  <title>Salle de jeux 2046 — Mines</title>
   <link rel="stylesheet" href="../css/style.css" />
   <script defer src="../js/core.js"></script>
   <script defer src="../js/games/mines.js"></script>
@@ -15,44 +15,43 @@
   <main class="container">
     <div class="panel-header">
       <h2>Mines</h2>
-      <span class="edge-badge">House Edge: 3.0%</span>
     </div>
     <div class="game-layout">
       <div class="controls-card">
         <div class="form-group">
-          <label for="mines-bet">Next wager</label>
+          <label for="mines-bet">Mise suivante</label>
           <div class="wager-row">
             <input id="mines-bet" class="house-wager" type="number" readonly />
-            <button type="button" class="btn-secondary change-wager">Change bet</button>
+            <button type="button" class="btn-secondary change-wager">Mise aléatoire</button>
           </div>
         </div>
         <div class="form-group">
-          <label for="mines-count">Number of Mines (1–24)</label>
+          <label for="mines-count">Nombre de mines (1–24)</label>
           <select id="mines-count">
-            <option value="1">1 Mine</option>
-            <option value="3" selected>3 Mines</option>
-            <option value="5">5 Mines</option>
-            <option value="10">10 Mines</option>
-            <option value="15">15 Mines</option>
-            <option value="20">20 Mines</option>
-            <option value="24">24 Mines</option>
+            <option value="1">1 mine</option>
+            <option value="3" selected>3 mines</option>
+            <option value="5">5 mines</option>
+            <option value="10">10 mines</option>
+            <option value="15">15 mines</option>
+            <option value="20">20 mines</option>
+            <option value="24">24 mines</option>
           </select>
         </div>
         <div class="mines-info">
-          <div>Current Multiplier: <strong id="mines-current-mult" class="highlight">1.00x</strong></div>
-          <div>Next Tile: <strong id="mines-next-mult">1.10x</strong></div>
-          <div>Current Payout: <strong id="mines-payout">0.00</strong></div>
+          <div>Multiplicateur actuel : <strong id="mines-current-mult" class="highlight">1.00x</strong></div>
+          <div>Case suivante : <strong id="mines-next-mult">1.10x</strong></div>
+          <div>Gain actuel : <strong id="mines-payout">0.00</strong></div>
         </div>
-        <button id="mines-start-btn" class="btn-play">Start Game</button>
-        <button id="mines-cashout-btn" class="btn-cashout hidden">Cash Out</button>
+        <button id="mines-start-btn" class="btn-play">Commencer</button>
+        <button id="mines-cashout-btn" class="btn-cashout hidden">Récupérer le gain</button>
       </div>
 
       <div class="stage-card center-stage">
         <div id="mines-grid" class="mines-grid"></div>
-        <div id="mines-result" class="result-banner">Start a round and avoid the bombs!</div>
+        <div id="mines-result" class="result-banner">Lancez une manche et évitez les mines.</div>
       </div>
     </div>
   </main>
-<script src="../js/minerve.js" data-hint="Each safe tile raises your payout. You can cash out after your first gem. A mine ends the round."></script>
+<script src="../js/minerve.js" data-hint="Chaque case sûre augmente vos gains. Vous pouvez les récupérer après la première gemme. Une mine termine la manche."></script>
 </body>
 </html>

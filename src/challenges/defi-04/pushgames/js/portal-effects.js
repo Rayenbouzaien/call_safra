@@ -22,5 +22,6 @@ document.addEventListener("click", event => {
   event.preventDefault();
   document.documentElement.classList.remove("portal-entering");
   document.documentElement.classList.add("portal-exiting");
-  window.setTimeout(() => location.assign(destination.href), 300);
+  const restNoticeDelay = anchor.matches(".btn-lobby") ? 1250 : 300;
+  window.setTimeout(() => location.assign(destination.href), restNoticeDelay);
 });

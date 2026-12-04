@@ -16,6 +16,7 @@ const challengeBriefs = [
   { title: "Cyber Escape Challenge", description: "Create a cyber-security escape mission inside the main project. Give players two or three puzzles, let them enter and validate answers, and connect the mission to the story. Puzzles may involve web security, cryptography, reverse engineering, digital forensics, or network security; visual effects are a bonus." },
 ];
 let current = -1, busy = false, cleanup = null, owl, credits = 30, rounds = 0, capsuleTitle = document.title;
+let defi04ExitPending = false;
 
 function storyScene(index) {
   if (index === 2) return `<div class="story-console" data-reveal aria-labelledby="tamper-title">
@@ -127,17 +128,50 @@ function openSummary(i) {
   d.showModal(); if (!reduce) gsap.from(d, { y: 24, autoAlpha: 0, duration: .25, ease: "power2.out" });
 }
 
+function leaveDeFi04() {
+  if (defi04ExitPending) return;
+  defi04ExitPending = true;
+
+  const gameDocument = $("#challenge-root iframe")?.contentDocument;
+  const message = "Je sors aussi. J’ai besoin de me reposer.";
+  const quip = gameDocument?.querySelector(".minerve-quip");
+  const admissionCopy = gameDocument?.querySelector(".admission-copy");
+  if (quip) quip.textContent = message;
+  else if (admissionCopy) admissionCopy.textContent = message;
+
+  const backButton = $("#back");
+  if (backButton) {
+    backButton.textContent = message;
+    backButton.setAttribute("aria-live", "assertive");
+  }
+
+  window.setTimeout(() => {
+    $("#challenge-layer").classList.add("is-leaving");
+    window.setTimeout(() => navigate("/timeline"), 600);
+  }, 1200);
+}
+
 async function openChallenge(n) {
   const c = getChallengeByNumber(n); if (!c) return navigate("/", { replace: true });
   const brief = challengeBriefs[n - 1];
   if (!sessionStorage.getItem("capsule:pos")) sessionStorage.setItem("capsule:pos", JSON.stringify({ y: scrollY, hall: current }));
-  const layer = $("#challenge-layer"), root = $("#challenge-root"); $("#summary").open && $("#summary").close();
+  const layer = $("#challenge-layer"), root = $("#challenge-root");
+  const backButton = $("#back");
+  backButton.disabled = false;
+  backButton.textContent = "Back to the time capsule";
+  backButton.removeAttribute("aria-live");
+  layer.classList.remove("is-leaving");
+  layer.classList.toggle("challenge-layer--no-back", n === 4);
+  defi04ExitPending = false;
+  $("#summary").open && $("#summary").close();
   capsuleTitle = document.title;
   document.title = `${brief.title} · FUTURE 2006–2046`;
   let style = document.querySelector("#active-challenge-styles");
   if (!style) { style = document.createElement("link"); style.id = "active-challenge-styles"; style.rel = "stylesheet"; document.head.append(style); }
   style.href = `/src/challenges/${c.id}/styles/challenge.css`;
-  $("#shell").inert = true; layer.hidden = false; $("#back").focus();
+  $("#shell").inert = true; layer.hidden = false;
+  if (n === 4) { root.tabIndex = -1; root.focus(); }
+  else backButton.focus();
   try {
     cleanup?.();
     const m = await c.load();
@@ -205,12 +239,25 @@ export function start() {
   owl = createOwl($("#owl-panel"), { onGo: goTo, getHall: () => Math.min(current, halls.length - 1) });
   initScroll(); bindStoryActions();
   document.addEventListener("click", (e) => {
+    const returnLink = e.target.closest('a[data-return-capsule]');
+    if (returnLink && /^\/defi\/4\/?$/.test(location.pathname)) {
+      e.preventDefault();
+      leaveDeFi04();
+      return;
+    }
+
     const t = e.target.closest("button"); if (!t) return;
     if (t.id === "start") goTo(0); if (t.id === "again") goTo(-1);
     if (t.dataset.go) goTo(+t.dataset.go);
     if (t.dataset.summary) openSummary(+t.dataset.summary);
     if (t.dataset.enter) navigate(`/defi/${t.dataset.enter}`);
-    if (t.id === "back") navigate("/timeline");
+    if (t.id === "back") {
+      if (/^\/defi\/4\/?$/.test(location.pathname)) {
+        leaveDeFi04();
+      } else {
+        navigate("/timeline");
+      }
+    }
   });
   $("#challenge-root").addEventListener("click", (e) => { const a = e.target.closest('a[href="/"]'); if (a) { e.preventDefault(); navigate("/timeline"); } });
   $("#stage").addEventListener("click", (e) => { if (e.target.closest("#play-round") && credits < 10) setCredits(credits, "Insufficient credits. Access to the game is closed."); });

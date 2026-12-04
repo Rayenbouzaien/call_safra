@@ -7,6 +7,11 @@ export function render({ challenge, returnHref = '/timeline', returnLabel = 'Tim
         <a href="${returnHref}" data-return-capsule>‹ &nbsp; ${returnLabel}</a>
         <strong>${challenge.title}</strong>
       </header>
-      <iframe src="${entrance}" title="Casino 2046 entrance and game tables"></iframe>
+      <iframe src="${entrance}" title="Salle de jeux 2046 entrance and game tables"></iframe>
     </section>`;
 }
+
+export function mount() {
+  // The challenge content runs in its own iframe.
+}
+
