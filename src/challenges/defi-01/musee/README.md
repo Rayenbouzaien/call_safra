@@ -84,3 +84,12 @@ frontend/
 - Mettre les clés et régénérer le cache de démo.
 - « Le faussaire » et « Le défi de Minerve » (quiz.json est prêt).
 - La présentation finale.
+
+## Vidéos de la bibliothèque
+
+`frontend/bibliotheque/assets/` contient le décor tiré des vidéos de l'équipe :
+`library.jpg` (image fixe), `library-loop.mp4` (Minerve qui lit, en boucle),
+`travel-1.mp4` et `travel-2.mp4` (le voyage vers 2016), `future.jpg` (image finale).
+Les zones cliquables sont placées en pourcentage sur `library.jpg` (attributs `--x --y --w --h`
+dans `index.html`, positions des livres dans `BOOK_SPOTS` de `js/main.js`).
+Changer de décor demande de repositionner ces zones.

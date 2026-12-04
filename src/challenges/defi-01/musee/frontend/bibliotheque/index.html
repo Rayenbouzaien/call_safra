@@ -3,50 +3,122 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>La Bibliothèque de Minerve · Info ou intox ? · Musée 2006–2046</title>
-<meta name="description" content="Défi A2TS « Info ou intox ? Les maths et l'IA à l'épreuve » : la chouette Minerve vérifie les nouvelles de 2006 à 2026 avec des probabilités, de la logique et de l'IA.">
+<title>La Bibliothèque oubliée · 2006 · Chapitre 01 · Musée 2006–2046</title>
+<meta name="description" content="Défi A2TS « Info ou intox ? Les maths et l'IA à l'épreuve » : dans une bibliothèque de 2006, la chouette Minerve apprend à vérifier l'information avec des probabilités, de la logique et de l'IA.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap">
-<link rel="stylesheet" href="novel.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=VT323&family=Caveat:wght@500;700&display=swap">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="library.css">
 </head>
 <body>
-<a class="skip" href="#panel">Aller au contenu</a>
+<a class="skip" href="#dialogue">Aller au dialogue</a>
 
 <header class="topbar">
-  <a class="brand" href="/">Musée 2006–2046 <span>· Aile du Passé</span></a>
-  <nav class="tools" aria-label="Outils de la bibliothèque">
-    <button type="button" id="btn-reglement">Le Règlement</button>
-    <button type="button" id="btn-perroquet">Minerve contre le Perroquet</button>
-    <button type="button" id="btn-instant" aria-pressed="false">Texte instantané</button>
+  <a class="brand" href="/" target="_top" title="Retour à la capsule temporelle">La Bibliothèque oubliée <span>· 2006 · Chapitre 01</span></a>
+  <ol class="carnet" aria-label="Carnet de découvertes">
+    <li data-d="livres">Livres</li>
+    <li data-d="ordinateur">Ordinateur</li>
+    <li data-d="journaux">Journaux</li>
+    <li data-d="loupe">Loupe</li>
+    <li data-d="tiroir">Tiroir</li>
+  </ol>
+  <div class="tools">
+    <button type="button" id="btn-verifier" class="primary">🔍 Vérifier une info</button>
+    <button type="button" id="btn-maths" title="Le laboratoire des maths">∑ Les maths</button>
+    <button type="button" id="btn-aide" aria-label="Aide : relancer le guide">?</button>
+    <button type="button" id="btn-son" aria-pressed="false">Son</button>
+    <button type="button" id="btn-instant" aria-pressed="false" title="Afficher le texte sans animation">Texte instantané</button>
     <span class="purse" title="Sabliers : la monnaie du musée"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M6 2h12M6 22h12M7 2c0 6 10 6 10 10S7 16 7 22M17 2c0 6-10 6-10 10s10 4 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span id="purse">100</span><span class="sr-only"> sabliers</span></span>
-  </nav>
+  </div>
 </header>
 
-<main id="scene">
-  <h1 class="sr-only">La Bibliothèque de Minerve : Info ou intox ? Les maths et l'IA à l'épreuve</h1>
-  <img id="minerve" src="assets/minerve.webp" alt="Minerve, une chouette effraie drapée dans une cape noire brodée de lunes dorées." width="880" height="900">
+<main class="room">
+  <h1 class="sr-only">La Bibliothèque oubliée, 2006 : Info ou intox ? Les maths et l'IA à l'épreuve</h1>
 
-  <section id="panel" class="panel" aria-label="Le bureau de Minerve" tabindex="-1"></section>
+  <div class="stage" id="stage">
+    <video class="backdrop" id="backdrop" src="assets/library-loop.mp4" poster="assets/library.jpg" muted loop playsinline autoplay aria-hidden="true"></video>
+    <div class="warmth" id="warmth" aria-hidden="true"></div>
+    <p class="objective" id="objective" aria-live="polite"><span>Objectif</span> <b id="objective-text">Écoute Minerve</b></p>
+
+    <!-- the five main objects -->
+    <button type="button" class="hs main owl" id="obj-minerve" style="--x:35;--y:22;--w:20;--h:76" aria-label="Minerve : lui parler"><span class="label">Parler à Minerve</span></button>
+    <button type="button" class="hs main" id="obj-loupe" style="--x:50.5;--y:47;--w:9;--h:17" aria-label="Le pupitre de recherche : vérifier un texte avec la loupe">
+      <svg class="prop" viewBox="0 0 60 60" aria-hidden="true" style="left:30%;top:-34%;width:46%"><circle cx="24" cy="24" r="15" fill="rgba(220,240,255,.28)" stroke="#d6aa4c" stroke-width="5"/><rect x="34" y="34" width="20" height="7" rx="3" transform="rotate(45 34 34)" fill="#4a2f1b"/></svg>
+      <span class="label">La loupe · vérifier un texte</span></button>
+    <button type="button" class="hs main" id="obj-ordinateur" style="--x:65.5;--y:46;--w:9.5;--h:14" aria-label="Un vieil ordinateur de 2006">
+      <svg class="prop" viewBox="0 0 120 100" aria-hidden="true" style="inset:0;width:100%;height:100%">
+        <path d="M16 6h88a8 8 0 0 1 8 8v56a8 8 0 0 1-8 8H16a8 8 0 0 1-8-8V14a8 8 0 0 1 8-8z" fill="#cfc3a6" stroke="#5a4128" stroke-width="2"/>
+        <rect x="40" y="78" width="40" height="8" fill="#b9ab8c" stroke="#5a4128" stroke-width="1.5"/>
+        <rect x="22" y="88" width="76" height="8" rx="2" fill="#d9ceb2" stroke="#5a4128" stroke-width="1.5"/>
+        <circle cx="100" cy="72" r="2" fill="#6fbf73"/>
+      </svg>
+      <span class="screen" id="screen"><span class="screen-text" id="screen-text">_</span></span>
+      <span class="label">Le vieil ordinateur</span></button>
+    <button type="button" class="hs main" id="obj-journaux" style="--x:73;--y:69;--w:20;--h:9.5" aria-label="Le bureau des journaux : des coupures de presse"><span class="label">Les coupures de journaux</span></button>
+    <button type="button" class="hs main drawer" id="obj-tiroir" style="--x:77;--y:79.5;--w:12;--h:6.5" aria-label="Un tiroir fermé à clé"><span class="keyhole"></span><span class="label">Le tiroir fermé</span></button>
+    <div id="books"></div>
+
+    <!-- small discoveries: everything in the room answers -->
+    <button type="button" class="hs lore" data-lore="lanterne" style="--x:10.5;--y:12;--w:5;--h:18" aria-label="La lanterne"><span class="label">La lanterne</span></button>
+    <button type="button" class="hs lore" data-lore="reglement" style="--x:9.3;--y:31;--w:4.4;--h:14" aria-label="Le règlement épinglé"><span class="label">Le règlement épinglé</span></button>
+    <button type="button" class="hs lore" data-lore="echelle" style="--x:20;--y:20;--w:7;--h:60" aria-label="L'échelle"><span class="label">L'échelle</span></button>
+    <button type="button" class="hs lore" data-lore="rouleaux" style="--x:13;--y:74;--w:10;--h:12" aria-label="Les rouleaux"><span class="label">Les vieux rouleaux</span></button>
+    <button type="button" class="hs lore" data-lore="pile" style="--x:0.5;--y:66;--w:11;--h:30" aria-label="La pile de livres"><span class="label">La pile à trier</span></button>
+    <button type="button" class="hs lore" data-lore="galerie" style="--x:57;--y:9;--w:31;--h:18" aria-label="La galerie du haut"><span class="label">La galerie du haut</span></button>
+    <button type="button" class="hs lore" data-lore="cheminee" style="--x:93;--y:49;--w:7;--h:20" aria-label="La cheminée"><span class="label">La cheminée</span></button>
+    <button type="button" class="hs lore" data-lore="bougies" style="--x:89;--y:24;--w:10;--h:14" aria-label="Les bougies"><span class="label">Les bougies</span></button>
+
+    <canvas id="dust" class="dust" aria-hidden="true"></canvas>
+    <div class="flash-layer" id="flash" aria-hidden="true"></div>
+  </div>
+
+  <!-- object close-ups -->
+  <section id="view" class="view" hidden aria-modal="true" role="dialog" aria-labelledby="view-title">
+    <div class="view-inner">
+      <div class="view-head">
+        <h2 id="view-title"></h2>
+        <button type="button" class="close" id="view-close">Reposer</button>
+      </div>
+      <div id="view-body" class="view-body"></div>
+    </div>
+  </section>
+
+<div class="vision" id="vision" hidden aria-live="polite"><div class="vision-card"><p class="kicker">Souvenir du futur</p><p class="vision-year" id="vision-year"></p><p class="vision-title" id="vision-title"></p></div></div>
 
   <section id="dialogue" class="dialogue" aria-label="Minerve parle">
+    <div class="portrait" id="portrait" aria-hidden="true"><video class="on" poster="assets/minerve-idle.jpg"></video><video></video><span class="frame"></span></div>
     <div class="nameplate" id="who">Minerve</div>
     <p id="line" class="line" aria-hidden="true"></p>
     <p id="line-sr" class="sr-only" aria-live="polite"></p>
     <div id="choices" class="choices"></div>
     <button type="button" id="next" class="next" aria-label="Continuer">Continuer <span aria-hidden="true">▸</span></button>
   </section>
-</main>
 
-<dialog id="modal" class="modal" aria-labelledby="modal-title">
-  <div class="modal-head">
-    <h2 id="modal-title"></h2>
-    <button type="button" class="close" id="modal-close" aria-label="Fermer">×</button>
+  <section id="travel" class="travel" hidden aria-live="assertive">
+    <video id="travel-video" playsinline preload="auto" aria-hidden="true"></video>
+    <button type="button" class="skip-video" id="skip-video">Passer ▸</button>
+    <div class="travel-card" id="travel-card" hidden>
+      <p class="kicker">Chapitre 02 · 2016</p>
+      <h2>Le monde connecté</h2>
+      <p>Minerve a quitté ses livres. Dans la ville connectée, les informations voyagent plus vite que les vérifications.</p>
+      <a class="btn gold" id="next-chapter" href="/#chapitre-2" target="_top">Entrer en 2016</a>
+    </div>
+  </section>
+
+  <div class="tuto" id="tuto" hidden>
+    <div class="tuto-hole" id="tuto-hole"></div>
+    <div class="tuto-bubble" id="tuto-bubble" role="dialog" aria-modal="true" aria-labelledby="tuto-title">
+      <p class="tuto-step" id="tuto-step"></p>
+      <h2 id="tuto-title"></h2>
+      <p id="tuto-text"></p>
+      <div class="row"><button type="button" class="btn secondary" id="tuto-skip">Passer le guide</button><button type="button" class="btn" id="tuto-next">Suivant</button></div>
+    </div>
   </div>
-  <div id="modal-body" class="modal-body"></div>
-</dialog>
+</main>
 
 <script src="../shared/config.js"></script>
 <script src="../shared/wallet.js"></script>
-<script src="novel.js"></script>
+<script src="vendor/katex/katex.min.js"></script>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>
