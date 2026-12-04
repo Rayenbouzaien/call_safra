@@ -1,0 +1,23 @@
+[
+  {
+    "id": "trou-noir",
+    "etiquette": "Coupure · 2019",
+    "titre": "La première image d'un trou noir",
+    "texte": "Le 10 avril 2019, la collaboration Event Horizon Telescope a dévoilé la première image d'un trou noir, au centre de la galaxie M87, à quelque 55 millions d'années-lumière de la Terre. Selon l'Observatoire européen austral (ESO), l'image a été obtenue en combinant huit radiotélescopes répartis de l'Espagne et du Chili jusqu'à l'Antarctique. Le commissaire européen à la recherche, Carlos Moedas, a salué « une percée très importante pour l'humanité ». Source : https://www.eso.org/public/news/eso1907/",
+    "apres": "Ce fait est vérifiable : l'ESO et la Commission européenne l'ont publié le 10 avril 2019."
+  },
+  {
+    "id": "antennes-5g",
+    "etiquette": "Coupure · 2020",
+    "titre": "Les antennes qui rendraient malade",
+    "texte": "URGENT !!! Les antennes 5G installées partout en 2020 propagent le coronavirus, c'est prouvé ! Des experts le disent depuis le début mais les médias vous le cachent. Partagez avant que ce soit censuré !!",
+    "apres": "Cette rumeur a circulé en 2020 et a été démentie par de nombreux médias de vérification : un virus ne se transmet pas par les ondes."
+  },
+  {
+    "id": "fusion-2041",
+    "etiquette": "Coupure · 2041 ?",
+    "titre": "Lyon, ville de la fusion",
+    "texte": "Le 14 mars 2041, la ville de Lyon est devenue la première métropole européenne entièrement alimentée par la fusion nucléaire, selon un communiqué consulté par la rédaction. La centrale, construite en sept ans, produirait assez d'électricité pour deux millions d'habitants. Les premiers foyers ont été raccordés dans la nuit.",
+    "apres": "Texte inventé pour la démonstration : un souvenir du futur, rapporté de 2046. Personne ne peut encore le vérifier."
+  }
+]
