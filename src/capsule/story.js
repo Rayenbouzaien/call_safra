@@ -106,6 +106,8 @@ export const CHAPTERS = [
     n: 3, id: "fievre", years: [2021, 2030], name: "La fièvre du gain", tagline: "Tout devient une mise",
     defi: 3, defiTitle: "Hoot, la chouette qui se souvient",
     defiWhat: "Demande un rapport à une IA, vérifie chaque phrase et repère les erreurs qu'elle invente avec assurance.",
+    thumb: "/assets/thumbnails/hoot.jpg",
+    transition: "/assets/transitions/owl-present-to-future.mp4",
     owl: "owl-archive.png", mood: "angry",
     dialogue: [
       "2021. Regarde bien. Chaque écran est devenu une machine à sous.",
@@ -128,7 +130,13 @@ export const CHAPTERS = [
     ],
     recap: [
       "Furieuse, Minerve montre comment l'attention, les données et les mises ont envahi chaque écran.",
+      "Hoot rappelle qu'une IA peut inventer avec assurance : chaque phrase d'un rapport se vérifie.",
       "Elle pousse le visiteur vers le grand casino de 2031 : « Puisque tu aimes appuyer sur les boutons… »",
+    ],
+    after: [
+      "Tu as vu comme elle répond vite, et avec quelle assurance ? Même quand elle invente.",
+      "Les machines ne mentent pas par méchanceté. Elles répondent à ceux qui paient. Et ceux qui paient veulent toujours plus.",
+      "Viens. Je vais te montrer où mène cette course. Tu vas adorer… c'est plein de boutons.",
     ],
     greed: [
       "Une notification. Une mise. Encore une. Le compteur ne s'arrête jamais.",
