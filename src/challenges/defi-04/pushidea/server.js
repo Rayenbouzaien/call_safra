@@ -115,7 +115,7 @@ app.post('/api/luck', (req, res) => {
 app.get('/api/casino', (req, res) => {
   const t = readToken((req.get('Authorization') || '').replace('Bearer ', ''));
   if (!t) return res.status(401).json({ ok: false, error: 'No token. Are you human?' });
-  res.json({ ok: true, welcome: 'Casino 2046: humans banned, bots only.', balance: 1000 });
+  res.json({ ok: true, welcome: 'Salle de jeux 2046: humans banned, bots only.', balance: 1000 });
 });
 
 app.listen(PORT, () => console.log(`Bot Casino on http://localhost:${PORT}`));

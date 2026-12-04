@@ -57,7 +57,7 @@
       }
     });
     document.getElementById("roulette-total-bet").textContent =
-      `${VirtuBet.state.symbol} ${getTotalBet().toFixed(2)}`;
+      `Total : ${getTotalBet().toFixed(2)} pièces`;
   }
 
   function drawNextChip() {
@@ -70,7 +70,7 @@
       if (isSpinning) return;
       const selectedChip = Number(chip.value);
       if (!selectedChip || VirtuBet.round2(getTotalBet() + selectedChip) > VirtuBet.state.balance) {
-        alert("Not enough balance for another chip!");
+        alert("Votre solde ne permet pas d’ajouter ce jeton.");
         return;
       }
       const key = cell.dataset.bet;
@@ -102,7 +102,7 @@
     const needed = Object.values(lastBets).reduce((s, v) => s + v, 0);
     if (needed === 0) return;
     if (needed > VirtuBet.state.balance) {
-      alert("Insufficient balance to rebet.");
+      alert("Votre solde ne permet pas de rejouer ces mises.");
       return;
     }
     bets = { ...lastBets };
@@ -257,7 +257,7 @@
     if (isSpinning) return;
     const totalBet = getTotalBet();
     if (totalBet <= 0) {
-      alert("Place at least one chip on the table first!");
+      alert("Placez au moins un jeton sur la table.");
       return;
     }
     if (!VirtuBet.placeBet(totalBet)) return;
@@ -268,7 +268,7 @@
     clearWinnerGlow();
     document.getElementById("roulette-spin-btn").disabled = true;
     const banner = document.getElementById("roulette-result");
-    banner.textContent = "No more bets! Spinning...";
+    banner.textContent = "Les mises sont fermées. La roulette tourne…";
     banner.className = "result-banner";
 
     const winIdx = Math.floor(Math.random() * 37);
@@ -315,6 +315,7 @@
 
   function finishSpin(winNum, totalBet) {
     const color = winNum === 0 ? "green" : RED_NUMBERS.has(winNum) ? "red" : "black";
+    const colorLabel = color === "green" ? "vert" : color === "red" ? "rouge" : "noir";
 
     // Update badge & history
     const badge = document.getElementById("roulette-last-badge");
@@ -343,10 +344,10 @@
     const banner = document.getElementById("roulette-result");
     if (totalPayout > 0) {
       VirtuBet.creditWin(totalPayout);
-      banner.textContent = `Ball landed on ${winNum} (${color.toUpperCase()})! Won ${VirtuBet.state.symbol} ${totalPayout.toFixed(2)}!`;
+      banner.textContent = `La bille tombe sur ${winNum} (${colorLabel}). Vous remportez ${totalPayout.toFixed(2)} pièces.`;
       banner.className = "result-banner win";
     } else {
-      banner.textContent = `Ball landed on ${winNum} (${color.toUpperCase()}) — House wins ${VirtuBet.state.symbol} ${totalBet.toFixed(2)}.`;
+      banner.textContent = `La bille tombe sur ${winNum} (${colorLabel}). La salle conserve ${totalBet.toFixed(2)} pièces.`;
       banner.className = "result-banner loss";
     }
     bets = {};

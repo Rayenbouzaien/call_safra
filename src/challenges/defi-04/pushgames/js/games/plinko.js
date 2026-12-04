@@ -2,17 +2,14 @@
   // Exact Binomial(8, 0.5) calibrated difficulties
   const DIFFICULTIES = {
     low: {
-      label: "~3.8% Edge",
       mults: [5.6, 2.1, 1.1, 1.0, 0.4, 1.0, 1.1, 2.1, 5.6],
       colors: ["#f97316", "#eab308", "#22c55e", "#3b82f6", "#64748b", "#3b82f6", "#22c55e", "#eab308", "#f97316"],
     },
     medium: {
-      label: "~3.8% Edge",
       mults: [18, 4, 1.3, 0.5, 0.25, 0.5, 1.3, 4, 18],
       colors: ["#ef4444", "#f97316", "#eab308", "#3b82f6", "#64748b", "#3b82f6", "#eab308", "#f97316", "#ef4444"],
     },
     high: {
-      label: "~4.6% Edge",
       mults: [31, 5, 1.1, 0.3, 0.1, 0.3, 1.1, 5, 31],
       colors: ["#dc2626", "#ef4444", "#f97316", "#6366f1", "#475569", "#6366f1", "#f97316", "#ef4444", "#dc2626"],
     },
@@ -53,8 +50,6 @@
       document.querySelectorAll(".plinko-diff-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       currentDiff = btn.dataset.diff;
-      document.getElementById("plinko-edge-badge").textContent =
-        `House Edge: ${DIFFICULTIES[currentDiff].label}`;
     });
   });
 
@@ -87,7 +82,7 @@
     if (payout > 0) VirtuBet.creditWin(payout);
 
     const banner = document.getElementById("plinko-result");
-    banner.textContent = `Landed in ${mult}x — ${payout >= ball.bet ? "Won" : "Returned"} ${VirtuBet.state.symbol} ${payout.toFixed(2)}!`;
+    banner.textContent = `La bille tombe dans la case ${mult}×. ${payout >= ball.bet ? "Gain" : "Mise récupérée"} : ${payout.toFixed(2)} pièces.`;
     banner.className = `result-banner ${mult >= 1 ? "win" : "loss"}`;
 
     history.unshift({ mult });

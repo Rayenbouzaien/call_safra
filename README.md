@@ -45,7 +45,7 @@ The development server is implemented in `scripts/dev-server.mjs` using Node's b
 | `/chapter/1` … `/chapter/5` | Chapter briefing and entry choices |
 | `/defi/1` … `/defi/5` | Independent challenge mini-applications |
 
-The timeline's five visual eras are currently configured as 2006–2010, 2011–2020, 2021–2030, 2031–2040, and 2041–2046. The playable fourth chapter is Casino 2046.
+The timeline's five visual eras are currently configured as 2006–2010, 2011–2020, 2021–2030, 2031–2040, and 2041–2046. The playable fourth chapter is Salle de jeux 2046.
 
 ## Project map
 
@@ -68,4 +68,4 @@ Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/CONTRIBUTING.md](doc
 
 ## Challenge implementation status
 
-Défi 04 opens Casino 2046 at `/defi/4`. The same ten-table casino appears as the fourth project in the standalone Gameverse launcher. Its entrance, games and rules live in `src/challenges/defi-04/`.
+Défi 04 opens Salle de jeux 2046 at `/defi/4`. The same ten-table game room appears as the fourth project in the standalone Gameverse launcher. Its entrance, games and rules live in `src/challenges/defi-04/`.

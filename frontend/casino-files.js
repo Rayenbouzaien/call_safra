@@ -10,7 +10,8 @@ const portrait = "src/challenges/defi-01/musee/frontend/bibliotheque/assets/mine
 export function casinoFiles() {
   const files = new Set([
     portrait,
-    ...["pushidea/index.html", "pushidea/cookies.html", "pushidea/casino.html", "styles/museum.css"].map(file => `${chapter}/${file}`),
+    ...["assets/owl.png", "pushidea/index.html", "pushidea/casino.html", "pushidea/cookies.html", "pushidea/reels.html", "styles/museum.css"].map(file => `${chapter}/${file}`),
+    ...["ballfight.png", "coin.png", "dice.png", "marble.png", "mines.png", "pinko.png", "rocket.png", "roulette.png", "slot.png", "sumo.png"].map(file => `${chapter}/assets/games/${file}`),
   ]);
   function collect(directory) {
     for (const item of readdirSync(resolve(repository, directory), { withFileTypes: true })) {
@@ -20,7 +21,7 @@ export function casinoFiles() {
     }
   }
   collect(`${chapter}/pushgames`);
-  const mime = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", webp: "image/webp" };
+  const mime = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", webp: "image/webp", png: "image/png" };
   return {
     name: "casino-static-tables",
     configureServer(server) {
