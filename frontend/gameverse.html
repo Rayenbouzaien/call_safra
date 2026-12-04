@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Gamble-IDA Gameverse game selector" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="gameverse.css" />
+    <title>Gamble-IDA | Gameverse</title>
+  </head>
+  <body class="gameverse-body">
+    <main class="gameverse" aria-labelledby="gameverse-title">
+      <div class="gameverse-background gameverse-background-current" aria-hidden="true"></div>
+      <div class="gameverse-background gameverse-background-next" aria-hidden="true"></div>
+      <div class="gameverse-atmosphere" aria-hidden="true"><span></span><span></span></div>
+
+      <header class="gameverse-nav">
+        <a class="return-link" href="index.html" aria-label="Return to the landing page"><span aria-hidden="true">←</span> Landing page</a>
+        <p class="gameverse-mark">Gamble-Ida <span>/ Gameverse</span></p>
+        <p class="gameverse-count" aria-live="polite"><span id="game-current-index">01</span> / 03</p>
+      </header>
+
+      <section class="gameverse-copy" aria-live="polite">
+        <p id="game-category" class="gameverse-kicker">Sector 01 · Navigation</p>
+        <h1 id="gameverse-title">Orbital Run</h1>
+        <p id="game-description">Chart the outer rim and keep the expedition moving through a field of shifting light.</p>
+        <div class="gameverse-actions">
+          <button id="launch-selected-game" class="launch-selected-game" type="button">Enter game <span aria-hidden="true">↗</span></button>
+          <p id="game-difficulty" class="game-difficulty"><span aria-hidden="true">● ● ○</span> Guided</p>
+        </div>
+      </section>
+
+      <section class="roulette-carousel" aria-label="Game selector" aria-roledescription="carousel">
+        <div class="carousel-wheel" aria-hidden="true"><span></span><span></span></div>
+        <button id="previous-game" class="carousel-control carousel-previous" type="button" aria-label="Previous game">←</button>
+        <div id="game-cards" class="game-cards" role="list">
+          <button class="roulette-card is-active" type="button" role="listitem" data-game-index="0" aria-current="true" aria-label="Select Orbital Run">
+            <img src="assets/game-orbital-run.png" alt="" />
+            <span>Orbital Run</span>
+          </button>
+          <button class="roulette-card" type="button" role="listitem" data-game-index="1" aria-current="false" aria-label="Select Neon Drift">
+            <img src="assets/game-neon-drift.png" alt="" />
+            <span>Neon Drift</span>
+          </button>
+          <button class="roulette-card" type="button" role="listitem" data-game-index="2" aria-current="false" aria-label="Select Ruin Protocol">
+            <img src="assets/game-ruin-protocol.png" alt="" />
+            <span>Ruin Protocol</span>
+          </button>
+        </div>
+        <button id="next-game" class="carousel-control carousel-next" type="button" aria-label="Next game">→</button>
+      </section>
+      <p id="gameverse-status" class="sr-only" aria-live="polite"></p>
+    </main>
+    <script type="module" src="src/gameverse.js"></script>
+  </body>
+</html>

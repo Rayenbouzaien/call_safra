@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Gamble-IDA futuristic game launcher" />
+    <link rel="icon" href="data:," />
+    <link rel="prefetch" href="/gameverse.html" as="document" />
+    <title>Gamble-IDA | Welcome to the Future</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <button id="skip-sequence" class="skip-sequence" type="button">Skip cinematic intro</button>
+
+    <section id="cinematic-sequence" class="cinematic-sequence" aria-label="Scroll-driven welcome sequence">
+      <div class="sequence-atmosphere" aria-hidden="true">
+        <span class="sequence-star star-one"></span><span class="sequence-star star-two"></span><span class="sequence-star star-three"></span>
+        <span class="sequence-trail trail-blue"></span><span class="sequence-trail trail-red"></span>
+      </div>
+      <div class="sequence-city" aria-hidden="true"></div>
+      <div class="sequence-camera" aria-hidden="true">
+        <div class="gateway-ring ring-outer"></div>
+        <div class="gateway-ring ring-middle"></div>
+        <div class="gateway-ring ring-inner"></div>
+        <img class="sequence-prop sequence-cards" src="assets/intro-probability-cards.png" alt="" />
+        <img class="sequence-prop sequence-dice" src="assets/intro-dice.png" alt="" />
+      </div>
+      <div class="sequence-title" aria-label="Welcome to the future">
+        <span class="sequence-mask"><span class="sequence-title-white">Welcome to the</span></span>
+        <span class="sequence-mask"><strong class="sequence-title-red">Future</strong></span>
+        <i class="sequence-sweep" aria-hidden="true"></i>
+      </div>
+      <p class="sequence-prompt" aria-hidden="true">Initializing gateway</p>
+    </section>
+
+    <main id="landing-hero" class="app-shell">
+      <div class="ambient-layer" aria-hidden="true">
+        <span class="ambient-light ambient-one"></span>
+        <span class="ambient-light ambient-two"></span>
+      </div>
+      <section class="launcher" aria-labelledby="page-title">
+        <div class="title-block">
+          <p class="eyebrow">Game selection</p>
+          <h1 id="page-title"><span class="title-prefix">Welcome to the</span> <span class="headline-future">future</span></h1>
+          <p>Choose a world. Set your trajectory.</p>
+          <div class="hero-console">
+            <span class="hero-sector">Sector 01 · Navigation</span>
+            <strong>Orbital Run</strong>
+            <span>Chart the outer rim. Hold the line.</span>
+            <button id="enter-game" class="enter-button" type="button">Enter game <span aria-hidden="true">↗</span></button>
+          </div>
+        </div>
+
+        <div class="cinematic-hero" role="img" aria-label="Futuristic gateway cityscape with illuminated circular portals"></div>
+      </section>
+
+      <footer class="control-deck">
+        <nav class="secondary-nav" aria-label="Game information">
+          <button type="button" data-panel="Rules">Rules</button>
+          <button type="button" data-panel="Activity" class="is-current">Activity</button>
+          <button type="button" data-panel="Achievements">Achievements</button>
+        </nav>
+      </footer>
+
+      <section class="game-showcase" aria-labelledby="showcase-title">
+        <div class="showcase-heading">
+          <p class="eyebrow">World transmission</p>
+          <h2 id="showcase-title">Each signal opens a new world.</h2>
+          <p>Scroll through three cinematic game environments, each built for fictional challenges and friendly competition.</p>
+        </div>
+
+        <article class="game-film">
+          <div class="film-image-wrap">
+            <img class="film-image" src="assets/game-orbital-run.png" alt="Orbital Run spacecraft travelling through a bright blue station" />
+          </div>
+          <div class="film-copy">
+            <p class="film-kicker">Sector 01 · Navigation</p>
+            <h3>Orbital Run</h3>
+            <p>Plot a graceful route through the outer rim. Read the sky, hold the line, and keep the expedition moving.</p>
+          </div>
+        </article>
+
+        <article class="game-film game-film-reversed">
+          <div class="film-image-wrap">
+            <img class="film-image" src="assets/game-neon-drift.png" alt="Neon Drift racer crossing a luminous lower city" />
+          </div>
+          <div class="film-copy">
+            <p class="film-kicker">Sector 02 · Reflex</p>
+            <h3>Neon Drift</h3>
+            <p>Follow the city current with measured reactions, clear routes, and a perfectly timed exit from the storm.</p>
+          </div>
+        </article>
+
+        <article class="game-film">
+          <div class="film-image-wrap">
+            <img class="film-image" src="assets/game-ruin-protocol.png" alt="Ruin Protocol explorer standing in a coral-lit desert gateway" />
+          </div>
+          <div class="film-copy">
+            <p class="film-kicker">Sector 03 · Strategy</p>
+            <h3>Ruin Protocol</h3>
+            <p>Uncover a buried network, connect the clues, and awaken the next piece of an ancient intelligence.</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="gameverse-gate" aria-labelledby="gameverse-heading">
+        <div class="gameverse-gate-orbit orbit-blue" aria-hidden="true"></div>
+        <div class="gameverse-gate-orbit orbit-coral" aria-hidden="true"></div>
+        <p class="eyebrow">Gateway ready</p>
+        <h2 id="gameverse-heading">Choose your next world.</h2>
+        <p>Step into the gameverse and take control of the signal.</p>
+        <button id="enter-gameverse" class="enter-gameverse" type="button">
+          <span class="gameverse-button-trail trail-left" aria-hidden="true"></span>
+          <span class="gameverse-button-trail trail-right" aria-hidden="true"></span>
+          <span class="gameverse-button-label">Enter the gameverse</span>
+        </button>
+      </section>
+
+      <p id="status-message" class="sr-only" aria-live="polite"></p>
+    </main>
+
+    <div id="roulette-transition" class="roulette-transition" aria-hidden="true">
+      <div class="roulette-token"><span></span></div>
+      <div class="roulette-rings">
+        <span class="roulette-ring roulette-ring-outer"></span>
+        <span class="roulette-ring roulette-ring-middle"></span>
+        <span class="roulette-ring roulette-ring-inner"></span>
+      </div>
+      <div class="roulette-shuffle">
+        <img src="assets/game-orbital-run.png" alt="" />
+        <img src="assets/game-neon-drift.png" alt="" />
+        <img src="assets/game-ruin-protocol.png" alt="" />
+      </div>
+    </div>
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>
