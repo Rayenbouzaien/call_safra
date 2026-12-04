@@ -23,9 +23,6 @@ const BRIEFS = {
 
 const state = { era: 0, seen: new Set(), talked: new Set(), anger: 0, raging: false, fragments: [], openN: 0, cleanup: null, transitioning: false, pending: [] };
 let owl, timelapse, atmos, talk;
-// Défis that cannot be opened from anywhere in the museum (no button, no link, no URL).
-const CLOSED_DEFIS = new Set([2]);
-const canEnter = (n) => Boolean(n) && !CLOSED_DEFIS.has(Number(n));
 
 // Minerve's dialogues: each one plays once, and waits if an owl transition is running.
 function talkOnce(key, lines, opts) {
@@ -49,7 +46,7 @@ function chapterHTML(c) {
              <p class="choice__k">Entrer dans le défi · chapitre ${c.n}</p>
              <h4>${esc(c.defiTitle)}</h4>
              <p>${esc(c.defiWhat)}</p>
-             ${!canEnter(c.defi) ? "" : `<button class="btn btn--gold" type="button" data-enter="${c.defi}">Jouer le défi ▸</button>`}
+             ${c.defi === 2 ? "" : `<button class="btn btn--gold" type="button" data-enter="${c.defi}">Jouer le défi ▸</button>`}
            </div>
          </article>
          <button class="choice choice--recap" type="button" data-recap="${c.n}"><span class="choice__k">Ou bien</span><strong>Continuer l'histoire</strong><em>Minerve te raconte ce qui s'y passe, sans quitter le musée</em></button>
@@ -174,7 +171,7 @@ function chipsFor(n) {
   const c = CHAPTERS[n - 1];
   return [
     ["Résume-moi", () => owl.say(c.recap.join(" "), { mood: "calm" })],
-    ...(canEnter(c.defi) ? [["Le défi", () => openChallenge(c.defi)]] : []),
+    ...(c.defi ? [["Le défi", () => openChallenge(c.defi)]] : []),
     ...(CHAPTERS[n] ? [["Chapitre suivant", () => goTo(n + 1)]] : [["La fin", () => goTo("end")]]),
   ];
 }
@@ -385,7 +382,7 @@ function openPlan() {
     <div class="plan__grid">${CHAPTERS.map((c) => `<section class="plan__room" data-era="${c.n}">
       <p class="plan__years">${c.years[0]}–${c.years[1]}</p><h3>Salle ${c.n} · ${esc(c.name)}</h3>
       <ul>${c.exhibits.map((e, i) => `<li><button type="button" data-plan-piece="${c.n}-${i}">${esc(e.year)} · ${esc(e.title)}</button></li>`).join("")}</ul>
-      <div class="plan__room-actions"><button type="button" class="btn btn--ghost" data-plan-go="${c.n}">Aller à la salle</button>${canEnter(c.defi) ? `<button type="button" class="btn btn--gold" data-plan-enter="${c.defi}">Défi</button>` : ""}</div>
+      <div class="plan__room-actions"><button type="button" class="btn btn--ghost" data-plan-go="${c.n}">Aller à la salle</button>${c.defi ? `<button type="button" class="btn btn--gold" data-plan-enter="${c.defi}">Défi</button>` : ""}</div>
     </section>`).join("")}</div>
     <footer class="plan__foot"><button type="button" class="btn btn--ghost" id="plan-intro">Revoir l'introduction de Minerve</button><button type="button" class="btn btn--ghost" data-plan-go="end">Aller à la fin</button></footer></form>`;
   d.querySelectorAll("[data-plan-piece]").forEach((b) => b.addEventListener("click", () => { d.close(); showPiece(b.dataset.planPiece); }));
@@ -473,10 +470,9 @@ function playIntro(force = false) {
 
 // ---------------------------------------------------------------- challenges & bridge
 function chapterOfDefi(n) { return CHAPTERS.find((c) => c.defi === n); }
-function nextDefi(n) { const i = CHAPTERS.findIndex((c) => c.defi === n); return CHAPTERS.slice(i + 1).find((c) => canEnter(c.defi)); }
+function nextDefi(n) { const i = CHAPTERS.findIndex((c) => c.defi === n); return CHAPTERS.slice(i + 1).find((c) => c.defi); }
 
 async function openChallenge(n, event) {
-  if (!canEnter(n)) { navigate("/", { replace: true }); return; }
   const challenge = getChallengeByNumber(n);
   const c = chapterOfDefi(n);
   if (!challenge || !c) { navigate("/", { replace: true }); return; }
@@ -653,9 +649,7 @@ export async function start() {
     $("#bridge .bridge__story")?.click();
   });
 
-  const defiPath = location.pathname.match(/^\/defi\/([1-5])\/?$/);
-  if (defiPath && !canEnter(defiPath[1])) history.replaceState({}, "", "/");
-  const onDefi = Boolean(defiPath) && canEnter(defiPath[1]);
+  const onDefi = /^\/defi\/[1-5]\/?$/.test(location.pathname);
   if (!onDefi) await playIntro();
   else { try { sessionStorage.setItem("future:intro", "1"); } catch { /* ignore */ } $("#intro").hidden = true; }
   route();
