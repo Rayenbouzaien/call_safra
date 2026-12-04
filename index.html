@@ -8,7 +8,7 @@
 <title>FUTURE 2006–2046 · Le musée des réussites de l'humanité</title>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
 <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=VT323&family=Nunito:wght@600;800;900&family=Playfair+Display:wght@700;900&family=Bungee&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Outfit:wght@500;700;800&family=Playfair+Display:wght@700;900&family=Bungee&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/src/styles/reset.css" />
 <link rel="stylesheet" href="/src/styles/variables.css" />
 <link rel="stylesheet" href="/src/styles/museum.css" />
@@ -58,6 +58,16 @@
 
 <!-- Portal into a challenge -->
 <div class="portal" id="portal" aria-hidden="true"><p class="portal__kicker"></p><p class="portal__title"></p></div>
+
+<!-- Minerve's dialogues (the page waits until the visitor clicks) -->
+<section class="talk" id="talk" hidden></section>
+
+<!-- Minerve flies the visitor to the next era -->
+<div class="owlfly" id="owlfly" hidden>
+  <video playsinline preload="none" aria-hidden="true"></video>
+  <p class="owlfly__label"></p>
+  <button type="button" class="owlfly__skip">Passer ▸</button>
+</div>
 
 <!-- Museum map -->
 <dialog class="plan" id="plan" aria-labelledby="plan-title"></dialog>

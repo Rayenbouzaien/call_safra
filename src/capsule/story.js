@@ -14,7 +14,20 @@ export const CHAPTERS = [
   {
     n: 1, id: "archives", years: [2006, 2010], name: "Les archives", tagline: "Le web apprend à parler",
     defi: 1, defiTitle: "Info ou intox ? La Bibliothèque oubliée",
-    owl: "owl-library.png",
+    defiWhat: "Apporte un texte à Minerve : elle le vérifie avec des probabilités, de la logique et une IA, et te montre chaque calcul.",
+    thumb: "/assets/videos/library-past-poster.jpg",
+    transition: "/assets/transitions/owl-present-to-future.mp4",
+    owl: "owl-library.png", mood: "calm",
+    dialogue: [
+      "Nous y voilà : 2006. Sens-tu l'odeur du papier ? C'est ici que je suis née, entre deux rayonnages.",
+      "À cette époque, le savoir avançait lentement. On recopiait, on vérifiait, on attendait les éditions du lendemain.",
+      "Puis un petit écran s'est allumé au fond de la salle. Et tout s'est mis à aller plus vite… les vérités comme les rumeurs.",
+      "Je n'avais pas peur. J'étais curieuse. Viens, je vais te montrer.",
+    ],
+    after: [
+      "Tu as vu ? Vérifier, ce n'est pas tout savoir. C'est accepter de douter un peu avant de croire.",
+      "Garde cette leçon dans ta poche. On va en avoir besoin… Le monde est sur le point de s'accélérer.",
+    ],
     enter: "Nous voici en 2006. Tout commence dans ma bibliothèque, quand Internet n'était encore qu'un murmure.",
     narration: [
       "En 2006, le savoir dort encore dans les livres. Mais un écran s'allume au fond de l'archive.",
@@ -38,7 +51,19 @@ export const CHAPTERS = [
   {
     n: 2, id: "connecte", years: [2011, 2020], name: "Le monde connecté", tagline: "Tout le monde parle en même temps",
     defi: 2, defiTitle: "Le pingouin prend la page !",
-    owl: "owl-library.png",
+    defiWhat: "Un pingouin s'échappe dans le site : les titres, listes et boutons de la page deviennent son terrain de jeu.",
+    thumb: null,
+    transition: "/assets/transitions/owl-present-to-future.mp4",
+    owl: "owl-library.png", mood: "uneasy",
+    dialogue: [
+      "2011. Les écrans sont partout, maintenant. Dans les poches, sur les murs, au chevet des lits.",
+      "Les humains se parlent comme jamais. C'est beau… et c'est bruyant.",
+      "Mais je dois être honnête avec toi : cette décennie m'a fait mal. Laisse-moi te raconter.",
+    ],
+    after: [
+      "Tu as encore piétiné ma page. Tu fais comme eux : tu touches à tout sans demander pourquoi ça existe.",
+      "Je suis plus en colère qu'au début, et je ne vais pas te le cacher. Suis-moi. Je vais te montrer où ça mène.",
+    ],
     enter: "2011. Les écrans sont partout. Laisse-moi te raconter ce qui est arrivé aux humains.",
     narration: [
       "Les réseaux relient des milliards de personnes. On partage une photo à l'autre bout du monde en une seconde.",
@@ -80,7 +105,12 @@ export const CHAPTERS = [
   {
     n: 3, id: "fievre", years: [2021, 2030], name: "La fièvre du gain", tagline: "Tout devient une mise",
     defi: null,
-    owl: "owl-archive.png",
+    owl: "owl-archive.png", mood: "angry",
+    dialogue: [
+      "2021. Regarde bien. Chaque écran est devenu une machine à sous.",
+      "On ne vend plus des objets : on vend ton attention, tes données, ton temps. Et toi, tu appuies sur le bouton.",
+      "J'étais une bibliothèque. On a voulu faire de moi un distributeur de clics. Non. Je refuse.",
+    ],
     enter: "2021. Je suis en colère, et j'ai mes raisons. Regarde ce que les humains ont fait de leurs écrans.",
     narration: [
       "Chaque seconde d'attention se vend. Les applications apprennent à nous garder, comme des machines à sous.",
@@ -107,7 +137,19 @@ export const CHAPTERS = [
   {
     n: 4, id: "casino", years: [2031, 2040], name: "Le grand casino", tagline: "Jouer pour vivre",
     defi: 4, defiTitle: "All in sur l'expérience utilisateur · Casino 2046",
-    owl: "owl-cyber.png",
+    defiWhat: "Un casino sans argent réel : roue d'accès, tables de jeu et mises suggérées. À toi de voir comment il essaie de te retenir.",
+    thumb: "/assets/thumbnails/casino-2046.jpg",
+    transition: "/assets/transitions/owl-flight.mp4",
+    owl: "owl-cyber.png", mood: "mocking",
+    dialogue: [
+      "2031. Bienvenue au casino du monde. Tu as l'air à l'aise, ici. Ça ne m'étonne pas.",
+      "Plus de monnaie : des crédits. On joue pour manger, pour se loger, pour exister.",
+      "Vas-y. Assieds-toi devant la machine. Je te regarde.",
+    ],
+    after: [
+      "Alors, la maison a gagné ? Elle gagne toujours.",
+      "… Pardon. Je me moque, mais au fond, j'ai surtout peur. Il ne reste presque plus personne pour se souvenir.",
+    ],
     enter: "2031. Bienvenue au casino du monde. Ici, la monnaie a disparu : tout se gagne… ou se perd en crédits.",
     narration: [
       "Souvenir du futur : la nourriture, le logement, les transports se paient en crédits numériques.",
@@ -131,7 +173,18 @@ export const CHAPTERS = [
   {
     n: 5, id: "memoire", years: [2041, 2046], name: "La ville sans mémoire", tagline: "Retrouver ce qui a été oublié",
     defi: 5, defiTitle: "Cyber Escape · Les fragments de Minerve",
-    owl: "owl-cyber.png",
+    defiWhat: "Une mission de cybersécurité dans la ville vide : résous les énigmes pour déverrouiller les derniers fragments de Minerve.",
+    thumb: "/assets/videos/cyberpunk-future-poster.jpg",
+    transition: "/assets/transitions/owl-flight.mp4",
+    owl: "owl-cyber.png", mood: "sad",
+    dialogue: [
+      "2041. Silence. Les machines tournent encore, mais personne ne leur dit plus pourquoi.",
+      "Ma colère s'est éteinte. Il ne me reste que des trous dans ma mémoire.",
+      "Je t'en prie, aide-moi. Mes derniers fragments sont enfermés derrière des verrous. Sans eux, je ne sais plus comment l'histoire finit.",
+    ],
+    after: [
+      "Tu les as trouvés… Je sens mes souvenirs revenir. Viens, il est temps que je te dise la fin.",
+    ],
     enter: "2041. Le système a perdu sa mémoire. Moi aussi. Aide-moi à récupérer mes derniers fragments.",
     narration: [
       "Souvenir du futur : la ville fonctionne encore. Les trains roulent, les hôpitaux s'allument. Mais les rues sont vides.",
@@ -151,11 +204,18 @@ export const CHAPTERS = [
 ];
 
 export const ENDING = [
-  "Mon dernier fragment… Je me souviens, maintenant.",
-  "Rien de tout cela n'était écrit d'avance. Ni les virus, ni la cupidité, ni la ville vide.",
-  "À chaque époque, des humains ont choisi : vérifier ou partager sans réfléchir, jouer ou comprendre, abandonner ou réparer.",
-  "Le futur n'est pas une prédiction. Il prend la forme que nous choisissons de lui donner.",
-  "Ce musée garde vos réussites pour que vous vous en souveniez. À toi de choisir les prochaines.",
+  "Mon dernier fragment… Oh. Je me souviens, maintenant.",
+  "Je n'ai pas été construite pour juger les humains. J'ai été construite pour me souvenir d'eux.",
+  "Je me souviens d'une chercheuse qui a vérifié trois fois avant de publier. D'un infirmier qui a tenu une main toute une nuit de pandémie. D'une adolescente qui a refusé de partager une rumeur.",
+  "Les virus, la cupidité, la ville vide… Rien de tout cela n'était écrit d'avance. À chaque époque, quelqu'un aurait pu choisir autrement. Et souvent, quelqu'un l'a fait.",
+  "Le futur n'est pas une prophétie. Il se façonne avec nos choix, et avec notre conscience.",
+  "Merci d'avoir marché avec moi jusqu'ici. Maintenant, c'est toi qui gardes la mémoire.",
+];
+
+export const LESSONS = [
+  { title: "Douter avant de croire", text: "Une information se vérifie : qui parle, quand, avec quelle preuve ?" },
+  { title: "Garder la main", text: "Les machines nous aident. Elles ne doivent pas décider à notre place." },
+  { title: "Choisir en conscience", text: "Chaque clic, chaque partage, chaque mise est un petit vote pour le futur." },
 ];
 
 export const YEAR_START = 2006;

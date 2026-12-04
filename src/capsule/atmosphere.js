@@ -68,6 +68,16 @@ export function buildAtmosphere(root) {
     root.append(layer);
     return layer;
   });
+  // Dawn: only shown at the very end, when Minerve remembers.
+  const dawn = document.createElement("div");
+  dawn.className = "atmo atmo--6";
+  dawn.dataset.era = 6;
+  dawn.innerHTML = `<div class="atmo__bg"></div><div class="atmo__sun"></div><div class="atmo__fx"></div>`;
+  root.append(dawn);
+  // Film grain and vignette over every era.
+  const grain = document.createElement("div");
+  grain.className = "atmo__grain";
+  root.append(grain);
   const canvas = document.createElement("canvas");
   canvas.className = "atmo__particles";
   canvas.setAttribute("aria-hidden", "true");

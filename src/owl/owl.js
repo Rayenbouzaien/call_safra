@@ -164,5 +164,7 @@ export function createOwl(panel, { onGo, getChapter }) {
   ["scroll", "pointerdown", "keydown"].forEach((ev) => addEventListener(ev, resetIdle, { passive: true }));
   apply(); resetIdle();
 
-  return { say, hint, setEra, setMood, setChips, el: panel };
+  function hush() { clearTimeout(hideTimer); typing?.kill(); bubble.classList.remove("is-on"); }
+
+  return { say, hint, hush, setEra, setMood, setChips, el: panel };
 }
