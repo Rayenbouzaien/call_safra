@@ -215,8 +215,13 @@ function gainFragment(n) {
 function initScroll() {
   gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, SplitText, ScrambleTextPlugin, TextPlugin, Draggable);
   bindScrollText();
-  // Web fonts change line heights: measure the pins again once they are in.
+  // Web fonts and text effects change line heights: measure again once they settle.
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
+  let measured = document.documentElement.scrollHeight;
+  ScrollTrigger.addEventListener("scrollEnd", () => {
+    const h = document.documentElement.scrollHeight;
+    if (Math.abs(h - measured) > 4 && !talk.busy) { measured = h; ScrollTrigger.refresh(); }
+  });
 
   // Hero title
   if (!reduce) {

@@ -96,7 +96,7 @@ export function createDialogue(root) {
       const finish = () => {
         root.removeEventListener("click", onClick);
         removeEventListener("keydown", onKey, true);
-        const done = () => { root.hidden = true; busy = false; document.documentElement.classList.remove("is-talking"); resolve(picked); };
+        const done = () => { root.hidden = true; busy = false; document.documentElement.classList.remove("is-talking"); window.ScrollTrigger?.refresh(); resolve(picked); };
         if (reduce) done(); else gsap.to(box, { y: 60, autoAlpha: 0, duration: 0.35, ease: "power2.in", onComplete: () => { gsap.to(root.querySelector(".talk__veil"), { autoAlpha: 0, duration: 0.3, onComplete: done }); } });
       };
       const onClick = (e) => { if (e.target.closest(".talk__choices button")) return; advance(); };
