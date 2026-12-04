@@ -95,7 +95,7 @@ async def analyse(text: str) -> dict:
         n_claims = max(len(claims), 1)
         atoms = {a["id"]: a["text"] for a in dossier["logic"]["atoms"]}
         check = logic.check(dossier["logic"]["formulas"], set(atoms))
-        logique = {**check, "atomes": atoms}
+        logique = {**check, "atomes": atoms, "formules": list(dossier["logic"]["formulas"][:12])}
         n3 = n_claims + (3 if not check["coherent"] else 0)
         evidence["C3"] = (max(n_claims - len(fallacies), 0), n3)
         for f in fallacies:
