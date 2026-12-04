@@ -597,6 +597,8 @@ function route() {
   if (m) { const n = Number(m[1]); if (state.openN !== n) openChallenge(n); }
   else closeChallenge();
 }
+// Défi 4's own « back » link (added by the casino team) returns to the museum.
+function leaveDeFi04() { navigate("/"); }
 function navigate(path, { replace = false } = {}) {
   history[replace ? "replaceState" : "pushState"]({}, "", path);
   route();
