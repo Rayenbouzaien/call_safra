@@ -1,28 +1,40 @@
 <!doctype html>
-<html lang="en" data-timeline-stage="retro-2006">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#111827" />
-    <meta
-      name="description"
-      content="FUTURE 2006–2046 — an interactive digital time capsule for Nuit de l'Info 2026."
-    />
-    <title>FUTURE 2006–2046 — The Interactive Time Capsule</title>
-    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
-    <link rel="stylesheet" href="/src/styles/reset.css" />
-    <link rel="stylesheet" href="/src/styles/variables.css" />
-    <link rel="stylesheet" href="/src/design-system/tokens/timeline-themes.css" />
-    <link rel="stylesheet" href="/src/design-system/animations/motion.css" />
-    <link rel="stylesheet" href="/src/styles/globals.css" />
-  </head>
-  <body>
-    <div id="app" aria-live="polite">
-      <div class="boot-screen" role="status">
-        <span class="boot-screen__mark">◉</span>
-        <span>Initializing time capsule…</span>
-      </div>
-    </div>
-    <script type="module" src="/src/main.js"></script>
-  </body>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#161513" />
+<meta name="description" content="FUTURE 2006–2046 — a museum of humanity's achievements, guided by an owl." />
+<title>FUTURE 2006–2046 | Museum of Humanity's Achievements</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/src/styles/reset.css" />
+<link rel="stylesheet" href="/src/styles/variables.css" />
+<link rel="stylesheet" href="/src/styles/globals.css" />
+<link rel="stylesheet" href="/src/styles/museum.css" />
+</head>
+<body>
+<a class="skip" href="#stage">Skip to the exhibition</a>
+<dialog id="loader" aria-labelledby="loader-title" aria-describedby="loader-era loader-help">
+  <video class="loader__video" id="loader-video" muted playsinline preload="auto" poster="/assets/transitions/owl-flight-poster.jpg" aria-hidden="true">
+    <source src="/assets/transitions/owl-flight.mp4" type="video/mp4" />
+  </video>
+  <p class="loader__era" id="loader-era">2006–2010</p>
+  <h2 class="loader__title" id="loader-title">Entering the archive</h2>
+  <p class="loader__help" id="loader-help">A short, silent transition. Pause or skip it at any time.</p>
+  <div class="loader__bar" role="progressbar" aria-label="Transition progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="loader-fill"></span></div>
+  <div class="loader__controls"><button class="loader__toggle" id="loader-toggle" type="button" aria-pressed="false" autofocus>Pause animation</button><button class="loader__skip" id="loader-skip" type="button">Skip transition</button></div>
+  <p class="sr" id="loader-status" role="status" aria-live="polite" aria-atomic="true"></p>
+</dialog>
+<div class="shell" id="shell">
+  <nav class="rail" aria-label="Timeline"><span class="rail__year" id="rail-year" aria-live="off">2006</span><ol id="rail-list"></ol><span class="rail__line"><i id="rail-progress"></i></span></nav>
+  <main id="stage" tabindex="-1"></main>
+  <aside id="owl-panel" aria-label="Owl guide and chat"></aside>
+</div>
+<dialog id="summary" aria-labelledby="summary-title"></dialog>
+<div id="challenge-layer" hidden><button class="back" id="back" type="button">Back to the time capsule</button><div id="challenge-root"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script type="module" src="/src/main.js"></script>
+</body>
 </html>

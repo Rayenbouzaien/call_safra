@@ -4,7 +4,7 @@ import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const projectRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const port = Number.parseInt(process.env.PORT ?? '5173', 10);
+const port = Number.parseInt(process.env.PORT ?? '5175', 10);
 const mimeTypes = {
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
@@ -14,6 +14,7 @@ const mimeTypes = {
   '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.mp3': 'audio/mpeg',
+  '.mp4': 'video/mp4',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
   '.wav': 'audio/wav',
@@ -62,14 +63,35 @@ const server = createServer(async (request, response) => {
       filePath = resolve(projectRoot, 'index.html');
     }
 
-    const body = await readFile(filePath);
+    let body = await readFile(filePath);
     const contentType = mimeTypes[extname(filePath).toLowerCase()] ?? 'application/octet-stream';
-    response.writeHead(200, {
+    let status = 200;
+    const headers = {
       'Content-Type': contentType,
       'Content-Length': body.length,
       'Cache-Control': 'no-cache',
       'X-Content-Type-Options': 'nosniff',
-    });
+    };
+    if (contentType.startsWith('video/') || contentType.startsWith('audio/')) {
+      headers['Accept-Ranges'] = 'bytes';
+      const range = request.headers.range?.match(/^bytes=(\d*)-(\d*)$/);
+      if (range) {
+        const size = body.length;
+        const suffixLength = Number(range[2]);
+        const start = range[1] ? Number(range[1]) : Math.max(0, size - suffixLength);
+        const end = range[2] && range[1] ? Math.min(Number(range[2]), size - 1) : size - 1;
+        if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start >= size || end < start) {
+          response.writeHead(416, { 'Content-Range': `bytes */${size}`, 'Accept-Ranges': 'bytes' });
+          response.end();
+          return;
+        }
+        body = body.subarray(start, end + 1);
+        status = 206;
+        headers['Content-Range'] = `bytes ${start}-${end}/${size}`;
+        headers['Content-Length'] = body.length;
+      }
+    }
+    response.writeHead(status, headers);
     response.end(request.method === 'HEAD' ? undefined : body);
   } catch {
     response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
