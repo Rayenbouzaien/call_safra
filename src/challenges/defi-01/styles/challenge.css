@@ -2,8 +2,7 @@
 .challenge--defi-01 {
   display: flex;
   flex-direction: column;
-  height: 100vh;
-  height: 100dvh;
+  height: 100%;
   background: #0c0907;
   color: #f5eedc;
 }
@@ -13,9 +12,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  min-height: 68px;
-  /* leaves room for the capsule's fixed « Back to the time capsule » button */
-  padding: 0.45rem 1rem 0.45rem 240px;
+  padding: 0.45rem 1rem;
   border-bottom: 1px solid rgba(201, 162, 74, 0.35);
   font: 600 0.72rem/1.4 var(--font-mono, monospace);
   letter-spacing: 0.08em;

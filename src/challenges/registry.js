@@ -20,7 +20,7 @@ export const CHALLENGES = Object.freeze([
   {
     id: 'defi-02',
     number: 2,
-    title: 'Défi 02 · Brief pending',
+    title: "Défi 02 · Le pingouin prend la page !",
     description: 'The official challenge description has not been provided yet.',
     yearRange: '2011–2020',
     timelineStage: 'modern-2011',
@@ -34,7 +34,7 @@ export const CHALLENGES = Object.freeze([
   {
     id: 'defi-03',
     number: 3,
-    title: 'Défi 03 · Brief pending',
+    title: "Défi 03 · La fièvre du gain (chapitre raconté)",
     description: 'The official challenge description has not been provided yet.',
     yearRange: '2021–2030',
     timelineStage: 'future-2021',
@@ -48,7 +48,7 @@ export const CHALLENGES = Object.freeze([
   {
     id: 'defi-04',
     number: 4,
-    title: 'Défi 04 · Casino 2046',
+    title: "Défi 04 · Casino 2046",
     description: 'Visit the gaming wing of Minerve’s museum.',
     yearRange: '2031–2040',
     timelineStage: 'immersive-2031',
@@ -62,7 +62,7 @@ export const CHALLENGES = Object.freeze([
   {
     id: 'defi-05',
     number: 5,
-    title: 'Défi 05 · Brief pending',
+    title: "Défi 05 · Cyber Escape",
     description: 'The official challenge description has not been provided yet.',
     yearRange: '2041–2046',
     timelineStage: 'cyberpunk-2041',

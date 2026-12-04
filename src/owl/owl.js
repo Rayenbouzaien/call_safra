@@ -1,152 +1,168 @@
-// Owl pet guide + chatbot. Era artwork, states and story-aware responses.
-import { halls } from "../capsule/chapters/halls.js";
+// Minerve, the owl who follows the visitor through the whole museum.
+// Story lines always play (they are the narration); idle hints follow the visitor's settings:
+// hints on/off, frequency, insistent mode, minimised, all saved in localStorage.
+import { CHAPTERS } from "../capsule/story.js";
 
-export function createOwl(panel, { onGo, getHall }) {
-  panel.innerHTML = `<header class="owl-toolbar"><span class="owl-toolbar__brand">OWL · Archive guide</span>
-   <details class="owl-settings"><summary>Settings</summary><div class="owl-settings__menu">
-    <label class="owl-settings__check"><input id="owl-interventions" type="checkbox" checked /> Story hints</label>
-    <label for="owl-frequency">Hint frequency<select id="owl-frequency"><option value="quiet">Quiet</option><option value="balanced" selected>Balanced</option><option value="frequent">Frequent</option></select></label>
-    <button class="owl-settings__insistent" id="owl-insistent" type="button" aria-pressed="false">Insistent mode · Off</button>
-    <p>Insistent mode adds frequent, playful reminders. Turn it off any time.</p>
-   </div></details>
-   <button class="owl-toolbar__minimize" id="owl-minimize" type="button" aria-expanded="true" aria-controls="owl-panel-content" aria-label="Minimize OWL guide">−</button></header>
-   <div id="owl-panel-content" class="owl-panel-content"><div class="owl-stage"><div class="owl-wrap"><img class="owl" src="/assets/mascots/owl-library.png" alt="OWL, the archive guide" data-state="idle" /></div><p class="owl-mouth-line" id="owl-mouth-line" aria-hidden="true"></p></div>
-   <section class="chat" aria-label="Chat with the owl"><div class="chat__log" id="chat-log" role="log" aria-live="polite"></div>
-   <div class="chat__chips" id="chat-chips"></div>
-   <form class="chat__form" id="chat-form"><label class="sr" for="chat-in">Ask the owl</label>
-   <input id="chat-in" name="question" autocomplete="off" placeholder="Ask about a year or a hall…" required /><button type="submit">Send</button></form></section></div>`;
-  const owl = panel.querySelector(".owl"), log = panel.querySelector("#chat-log"), form = panel.querySelector("#chat-form"), input = panel.querySelector("#chat-in"), mouthLine = panel.querySelector("#owl-mouth-line");
-  const minimizeButton = panel.querySelector("#owl-minimize"), hintsInput = panel.querySelector("#owl-interventions"), frequencyInput = panel.querySelector("#owl-frequency"), insistentButton = panel.querySelector("#owl-insistent");
+const PREF_KEY = "future:owl-guide:v2";
+const DEFAULTS = { minimized: false, interventions: true, frequency: "balanced", insistent: false };
+const IDLE = { quiet: 150_000, balanced: 70_000, frequent: 30_000 };
+
+export function createOwl(panel, { onGo, getChapter }) {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const preferenceKey = "future:owl-guide:v1";
-  const defaults = { minimized: false, interventions: true, frequency: "balanced", insistent: false };
-  let preferences = { ...defaults }, talkTween, stateReset, idleTimer, lastIntervention = 0;
-  try {
-    const stored = JSON.parse(localStorage.getItem(preferenceKey) || "null");
-    if (stored && typeof stored === "object") preferences = { ...defaults, ...stored, frequency: ["quiet", "balanced", "frequent"].includes(stored.frequency) ? stored.frequency : defaults.frequency };
-  } catch { /* Storage can be blocked; the guide still works for this visit. */ }
+  panel.innerHTML = `
+    <div class="owl__bubble" id="owl-bubble" role="status" aria-live="polite"><p id="owl-text"></p><div class="owl__chips" id="owl-chips"></div></div>
+    <button class="owl__body" id="owl-body" type="button" aria-label="Parler à Minerve" aria-expanded="false" aria-controls="owl-menu">
+      <img class="owl__img" id="owl-img" src="/assets/mascots/owl-library.png" alt="Minerve, la chouette gardienne des archives" />
+      <span class="owl__mood" aria-hidden="true"></span>
+    </button>
+    <div class="owl__menu" id="owl-menu" hidden>
+      <form class="owl__ask" id="owl-ask"><label class="sr" for="owl-q">Pose une question à Minerve</label>
+        <input id="owl-q" autocomplete="off" placeholder="Une année, un chapitre, « où suis-je ? »" /><button type="submit">Demander</button></form>
+      <fieldset class="owl__settings"><legend>Réglages du guide</legend>
+        <label><input type="checkbox" id="owl-hints" /> Conseils de Minerve</label>
+        <label>Fréquence <select id="owl-freq"><option value="quiet">Rare</option><option value="balanced">Normale</option><option value="frequent">Fréquente</option></select></label>
+        <label><input type="checkbox" id="owl-insistent" /> Mode insistant</label>
+        <button type="button" id="owl-min">Réduire Minerve</button>
+      </fieldset>
+    </div>`;
 
-  function savePreferences() {
-    try { localStorage.setItem(preferenceKey, JSON.stringify(preferences)); } catch { /* Keep controls usable if storage is unavailable. */ }
-  }
-  function applyPreferences() {
-    panel.classList.toggle("is-minimized", preferences.minimized);
-    panel.classList.toggle("hints-off", !preferences.interventions);
-    document.documentElement.classList.toggle("owl-guide-minimized", preferences.minimized);
-    hintsInput.checked = preferences.interventions;
-    frequencyInput.value = preferences.frequency;
-    insistentButton.setAttribute("aria-pressed", String(preferences.insistent));
-    insistentButton.textContent = `Insistent mode · ${preferences.insistent ? "On" : "Off"}`;
-    minimizeButton.setAttribute("aria-expanded", String(!preferences.minimized));
-    minimizeButton.setAttribute("aria-label", preferences.minimized ? "Open OWL guide" : "Minimize OWL guide");
-    minimizeButton.textContent = preferences.minimized ? "Open OWL" : "−";
-  }
-  function idleDelay() {
-    if (preferences.insistent) return 25_000;
-    return { quiet: 180_000, balanced: 90_000, frequent: 35_000 }[preferences.frequency];
-  }
-  function resetIdleTimer() {
-    clearTimeout(idleTimer);
-    if (!preferences.interventions || preferences.minimized) return;
-    const cooldown = preferences.insistent ? 0 : { quiet: 90_000, balanced: 20_000, frequent: 5_000 }[preferences.frequency];
-    const delay = Math.max(idleDelay(), cooldown - (Date.now() - lastIntervention));
-    idleTimer = setTimeout(() => intervene("Still exploring? I can point out a year, explain a chapter, or take you to the next exhibit."), delay);
+  const $ = (s) => panel.querySelector(s);
+  const bubble = $("#owl-bubble"), text = $("#owl-text"), chipsEl = $("#owl-chips"), body = $("#owl-body"), img = $("#owl-img"), menu = $("#owl-menu");
+  let prefs = { ...DEFAULTS };
+  try { prefs = { ...DEFAULTS, ...(JSON.parse(localStorage.getItem(PREF_KEY) || "null") || {}) }; } catch { /* storage blocked */ }
+  if (!IDLE[prefs.frequency]) prefs.frequency = DEFAULTS.frequency;
+  let lastHint = 0, idleTimer = 0, typing = null, hideTimer = 0, era = 1;
+
+  const save = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch { /* ignore */ } };
+  function apply() {
+    panel.classList.toggle("is-min", prefs.minimized);
+    $("#owl-hints").checked = prefs.interventions;
+    $("#owl-freq").value = prefs.frequency;
+    $("#owl-insistent").checked = prefs.insistent;
+    $("#owl-min").textContent = prefs.minimized ? "Rappeler Minerve" : "Réduire Minerve";
+    body.setAttribute("aria-label", prefs.minimized ? "Rappeler Minerve" : "Parler à Minerve");
   }
 
-  function setState(state, ms = 0) {
-    stateReset?.kill(); stateReset = null;
-    owl.dataset.state = state;
-    if (reduce) return;
-    gsap.killTweensOf(owl);
-    gsap.set(owl, { rotation: 0, y: 0, transformOrigin: "50% 100%" });
-    if (state === "excited") gsap.to(owl, { y: -8, duration: .2, yoyo: true, repeat: 1, ease: "power3.out" });
-    if (state === "transition") gsap.to(owl, { rotation: 6, duration: .3, yoyo: true, repeat: 1, ease: "power2.inOut" });
-    if (state === "warning") gsap.to(owl, { rotation: 2, duration: .08, yoyo: true, repeat: 3 });
-    if (ms) stateReset = gsap.delayedCall(ms / 1000, () => { owl.dataset.state = "idle"; stateReset = null; });
-  }
-  function bubble(text, who = "owl") {
-    const p = document.createElement("p"); p.className = `msg msg--${who}`; log.append(p);
-    p.textContent = text;
-    if (reduce) gsap.set(p, { y: 0, autoAlpha: 1 });
-    else gsap.fromTo(p, { y: 8, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .25, ease: "power3.out" });
-    if (who === "owl") {
-      mouthLine.textContent = "";
-      mouthLine.classList.add("is-speaking");
-      talkTween?.kill();
-      gsap.killTweensOf(mouthLine);
-      gsap.set(mouthLine, { autoAlpha: 1, y: 0 });
-      if (!reduce) {
-        const o = { i: 0 }; setState("talking");
-        talkTween = gsap.to(o, { i: text.length, duration: Math.min(3.2, Math.max(1.1, text.length * .025)), ease: "none", onUpdate() {
-          const words = text.slice(0, Math.round(o.i));
-          mouthLine.textContent = words; log.scrollTop = log.scrollHeight;
-        }, onComplete: () => {
-          setState("idle");
-          gsap.to(mouthLine, { autoAlpha: 0, y: 8, duration: .25, delay: 3.2, onComplete: () => mouthLine.classList.remove("is-speaking") });
-        } });
-      } else {
-        mouthLine.textContent = text;
-        gsap.to(mouthLine, { autoAlpha: 0, y: 8, duration: .2, delay: 5, onComplete: () => mouthLine.classList.remove("is-speaking") });
-      }
+  // Story line: always shown (unless minimised, then a small badge pulses).
+  function say(line, { mood = "calm", chips = null, hold = 7000 } = {}) {
+    setMood(mood);
+    if (prefs.minimized) { gsap.fromTo(body, { scale: 1.25 }, { scale: 1, duration: 0.5, ease: "back.out(3)" }); return; }
+    clearTimeout(hideTimer);
+    typing?.kill();
+    bubble.classList.add("is-on");
+    text.textContent = "";
+    if (chips) setChips(chips);
+    if (reduce) text.textContent = line;
+    else {
+      gsap.fromTo(bubble, { y: 12, autoAlpha: 0, scale: 0.94 }, { y: 0, autoAlpha: 1, scale: 1, duration: 0.35, ease: "back.out(2)" });
+      typing = gsap.to(text, { duration: Math.min(2.4, line.length * 0.022), text: { value: line }, ease: "none" });
+      talk();
     }
-    log.scrollTop = log.scrollHeight;
+    hideTimer = setTimeout(() => { if (!panel.matches(":hover, :focus-within")) bubble.classList.remove("is-on"); }, hold + line.length * 30);
   }
-  function intervene(text) {
-    if (!preferences.interventions || preferences.minimized) return false;
-    const gap = preferences.insistent ? 0 : { quiet: 90_000, balanced: 20_000, frequent: 5_000 }[preferences.frequency];
-    if (Date.now() - lastIntervention < gap) return false;
-    lastIntervention = Date.now();
-    bubble(text);
+
+  // Optional hint: respects the visitor's settings and a cooldown.
+  function hint(line) {
+    if (!prefs.interventions || prefs.minimized) return false;
+    const gap = prefs.insistent ? 8_000 : IDLE[prefs.frequency] / 3;
+    if (Date.now() - lastHint < gap) return false;
+    lastHint = Date.now();
+    say(line, { mood: prefs.insistent ? "curious" : "calm" });
     return true;
   }
-  const chips = (list) => { const c = panel.querySelector("#chat-chips"); c.replaceChildren(...list.map((t) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = () => ask(t); return b; })); };
+
+  function setChips(list) {
+    chipsEl.replaceChildren(...list.map(([label, fn]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = label;
+      b.addEventListener("click", fn);
+      return b;
+    }));
+  }
+
+  function talk() {
+    if (reduce) return;
+    gsap.fromTo(img, { y: 0 }, { y: -6, duration: 0.18, repeat: 5, yoyo: true, ease: "sine.inOut" });
+  }
+
+  function setMood(mood) {
+    panel.dataset.mood = mood;
+    if (reduce) return;
+    gsap.killTweensOf(body, "rotation,x");
+    if (mood === "angry") gsap.fromTo(body, { x: -4 }, { x: 4, duration: 0.05, repeat: 9, yoyo: true, onComplete: () => gsap.set(body, { x: 0 }) });
+    if (mood === "mocking") gsap.fromTo(body, { rotation: -8 }, { rotation: 0, duration: 0.6, ease: "elastic.out(1,0.3)" });
+    if (mood === "excited") gsap.fromTo(body, { y: 0 }, { y: -16, duration: 0.2, yoyo: true, repeat: 1, ease: "power2.out" });
+  }
+
+  function setEra(n) {
+    if (n === era) return;
+    era = n;
+    panel.dataset.era = n;
+    const src = `/assets/mascots/${CHAPTERS[n - 1].owl}`;
+    if (img.getAttribute("src") === src) return;
+    if (reduce) { img.src = src; return; }
+    gsap.timeline().to(img, { rotationY: 90, duration: 0.25, ease: "power2.in" }).add(() => { img.src = src; }).to(img, { rotationY: 0, duration: 0.35, ease: "back.out(2)" });
+  }
+
+  // The owl follows the visitor: she leans with the scroll speed.
+  if (!reduce && window.ScrollTrigger) {
+    const lean = gsap.quickTo(img, "rotation", { duration: 0.5, ease: "power3" });
+    ScrollTrigger.create({ onUpdate: (self) => { lean(gsap.utils.clamp(-12, 12, self.getVelocity() / -150)); clearTimeout(body._t); body._t = setTimeout(() => lean(0), 160); } });
+    gsap.to(body, { y: -8, duration: 2.2, repeat: -1, yoyo: true, ease: "sine.inOut" });
+  }
 
   function reply(q) {
-    const t = q.toLowerCase(), h = getHall(), cur = halls[Math.max(0, h) ] ;
+    const t = q.toLowerCase();
     const yr = t.match(/\b(20[0-4]\d)\b/);
-    if (yr) { const y = +yr[1], i = halls.findLastIndex((x) => y >= x.year); if (y >= 2006 && y <= 2046) { onGo(i); return `Taking you to ${y}. That year lives in ${halls[i].title}.`; } return "My archive only covers 2006 to 2046."; }
-    const hn = t.match(/(?:hall|salle|chapter|chapitre)\s*([1-5])/); if (hn) { onGo(+hn[1] - 1); return `Opening ${halls[hn[1] - 1].title}.`; }
-    if (/next|suivant|continue/.test(t)) { onGo(Math.min(4, h + 1)); return "Following the timeline forward."; }
-    if (/prev|back|retour|before/.test(t)) { onGo(Math.max(0, h - 1)); return "Rewinding one hall."; }
-    if (/hello|hi\b|hey|bonjour|salut/.test(t)) return "Hello, visitor. I keep the memories of 2006 to 2046. Ask me about a hall, a year, or the museum.";
-    if (/who|qui|name|owl|hibou|chouette/.test(t)) return "I am the archive's guide: a pixel owl in 2006, a cyberpunk one in 2046. I follow you through every era.";
-    if (/museum|musée|musee|story|histoire|why|pourquoi|what is/.test(t)) return "This museum exhibits humanity's successes between 2006 and 2046. The past is real; the later exhibits are memories of a future we imagined, so we can choose to build it.";
-    if (/credibility|credible|fact.?check|mislead|intox|verify|vérif/.test(t)) return "The Info or Intox challenge asks you to assess a claim, explain the evidence signals, and show what remains uncertain. Treat a score as a reasoned estimate, not proof; compare credible, misleading, and hard-to-check examples.";
-    if (/casino|credit|crédit|money|argent|game|jeu|gambl|play|jouer|zero|0 balance/.test(t)) return "In OWL’s imagined 2046, digital credits control access to food, housing and services. The user-experience challenge turns casino mechanics toward useful discovery, learning, or recommendations. This story's credits are fictional; notice how the system tries to keep you playing.";
-    if (/cyber.?escape|escape room|cyber.?security|cryptograph|cipher|forensic|network security/.test(t)) return "The Cyber Escape challenge belongs inside the story: solve two or three security puzzles, enter answers, and get clear validation. Clues can involve web security, cryptography, forensics, reverse engineering, or networks.";
-    if (/pingu|penguin|pingouin/.test(t)) return "The Pingu challenge turns the main webpage into a playable space. Its real headings, lists, buttons, and other elements should become parts of the game, with Pingu leading the adventure.";
-    if (/memory|mémoire|human|humanity|humanité|empty|empty city|abandon|end of humanity/.test(t)) return "The archive has lost its memory, but the city still runs. Automated systems remain while human presence is almost gone. The final report traces this to human choices: society connected essential systems, delegated authority and lost oversight.";
-    if (/html|tag|title|structure|tamper|change the page/.test(t)) return "You can move my title and scatter the page tags in the live inspector. I will try to finish my presentation—until I decide to change the whole world.";
-    if (/why.*2046|2046.*why|future/.test(t)) return "2046 is an imagined warning, not a prediction. The story asks what can happen when useful technology becomes essential infrastructure without enough human oversight.";
-    if (/challenge|défi|defi|enter|entrer/.test(t)) return h >= 0 ? `Hall ${cur.n} is paired with challenge ${cur.n}. Use “Discover the challenge” for its brief or “Enter the challenge” to open it.` : "Each hall has a challenge briefing. Start the journey to meet the first, or ask me about OWL, fact-checking, casino design, Pingu, or the cyber escape.";
-    if (/here|current|where|hall|salle|exhibit|expo/.test(t)) return h >= 0 ? `You are in ${cur.title} (${cur.years}). ${cur.story}` : "You are in the lobby. Press Start journey to enter 2006.";
-    if (/help|aide|how|comment|navigate/.test(t)) return "Scroll to travel through time, use the rail on top, or tell me a year like “take me to 2035”. Say “next” or “back” too.";
-    return "I did not find that in the archive. Try a year, “next”, “where am I” or “what is this museum?”.";
+    if (yr) {
+      const y = Number(yr[1]);
+      if (y < 2006 || y > 2046) return "Mes archives vont de 2006 à 2046 seulement.";
+      const c = CHAPTERS.find((x) => y >= x.years[0] && y <= x.years[1]);
+      onGo(c.n); return `Direction ${y} : chapitre ${c.n}, « ${c.name} ».`;
+    }
+    const ch = t.match(/chapitre\s*([1-5])|salle\s*([1-5])/);
+    if (ch) { const n = Number(ch[1] || ch[2]); onGo(n); return `J'ouvre le chapitre ${n} : « ${CHAPTERS[n - 1].name} ».`; }
+    if (/suivant|continue|après/.test(t)) { const n = Math.min(5, getChapter() + 1); onGo(n); return "On avance dans le temps."; }
+    if (/précédent|retour|avant/.test(t)) { const n = Math.max(1, getChapter() - 1); onGo(n); return "Je rembobine d'un chapitre."; }
+    if (/où|ou suis|ici/.test(t)) { const c = CHAPTERS[getChapter() - 1]; return `Tu es au chapitre ${c.n}, « ${c.name} » (${c.years[0]}–${c.years[1]}). ${c.tagline}.`; }
+    if (/fragment|mémoire|memoire/.test(t)) return "Chaque chapitre terminé me rend un fragment de mémoire. Le dernier se cache derrière les verrous de 2046.";
+    if (/défi|defi|jouer|challenge/.test(t)) return "À la fin de chaque chapitre, tu choisis : entrer dans le défi, ou lire mon résumé pour ne rien manquer de l'histoire.";
+    if (/qui|minerve|chouette/.test(t)) return "Je suis Minerve, gardienne des archives. Je change d'apparence avec les époques, mais je te suis jusqu'au bout.";
+    if (/bonjour|salut|hello/.test(t)) return "Bonjour, voyageur ! Demande-moi une année, un chapitre, ou « où suis-je ? ».";
+    return "Je ne trouve pas ça dans mes archives. Essaie une année (2016), « chapitre 3 », « suivant » ou « où suis-je ? ».";
   }
-  input.addEventListener("invalid", () => input.setCustomValidity("Type a question, or choose one of OWL’s suggestions."));
-  input.addEventListener("input", () => input.setCustomValidity(""));
-  function ask(text) {
-    if (!text.trim()) { input.setCustomValidity("Type a question, or choose one of OWL’s suggestions."); input.reportValidity(); input.focus(); return; }
-    input.setCustomValidity(""); bubble(text, "you"); input.value = "";
-    setState("thinking"); gsap.delayedCall(reduce ? 0 : .45, () => bubble(reply(text)));
+
+  body.addEventListener("click", () => {
+    if (prefs.minimized) { prefs.minimized = false; save(); apply(); say("Me revoilà !", { mood: "excited" }); return; }
+    const open = menu.hidden;
+    menu.hidden = !open;
+    body.setAttribute("aria-expanded", String(open));
+    if (open) { $("#owl-q").focus(); gsap.fromTo(menu, { y: 10, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.25 }); }
+  });
+  $("#owl-ask").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const q = $("#owl-q").value.trim();
+    if (!q) { $("#owl-q").focus(); return; }
+    $("#owl-q").value = "";
+    say(reply(q), { mood: "curious" });
+  });
+  $("#owl-hints").addEventListener("change", (e) => { prefs.interventions = e.target.checked; save(); });
+  $("#owl-freq").addEventListener("change", (e) => { prefs.frequency = e.target.value; save(); resetIdle(); });
+  $("#owl-insistent").addEventListener("change", (e) => { prefs.insistent = e.target.checked; save(); resetIdle(); if (prefs.insistent) say("Mode insistant activé. Tu ne vas plus te débarrasser de moi !", { mood: "excited" }); });
+  $("#owl-min").addEventListener("click", () => { prefs.minimized = !prefs.minimized; menu.hidden = true; body.setAttribute("aria-expanded", "false"); bubble.classList.remove("is-on"); save(); apply(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { menu.hidden = true; body.setAttribute("aria-expanded", "false"); body.focus(); } });
+
+  function resetIdle() {
+    clearTimeout(idleTimer);
+    const delay = prefs.insistent ? 15_000 : IDLE[prefs.frequency];
+    idleTimer = setTimeout(() => {
+      const c = CHAPTERS[getChapter() - 1];
+      hint(c.defi ? `Tu es toujours là ? Au bout de ce chapitre, le défi « ${c.defiTitle} » t'attend.` : "Tu rêvasses ? Fais défiler : l'histoire continue juste en dessous.");
+      resetIdle();
+    }, delay);
   }
-  form.addEventListener("submit", (e) => { e.preventDefault(); ask(input.value); });
-  minimizeButton.addEventListener("click", () => {
-    preferences.minimized = !preferences.minimized;
-    panel.querySelector(".owl-settings").open = false;
-    applyPreferences(); savePreferences(); resetIdleTimer();
-  });
-  hintsInput.addEventListener("change", () => { preferences.interventions = hintsInput.checked; savePreferences(); resetIdleTimer(); });
-  frequencyInput.addEventListener("change", () => { preferences.frequency = frequencyInput.value; savePreferences(); resetIdleTimer(); });
-  insistentButton.addEventListener("click", () => {
-    preferences.insistent = !preferences.insistent;
-    applyPreferences(); savePreferences(); resetIdleTimer();
-  });
-  applyPreferences();
-  panel.addEventListener("pointerdown", resetIdleTimer, { passive: true });
-  document.addEventListener("keydown", resetIdleTimer);
-  window.addEventListener("scroll", resetIdleTimer, { passive: true });
-  resetIdleTimer();
-  chips(["Museum?", "Where am I?", "Next"]);
-  return { say: bubble, intervene, setState, chips };
+  ["scroll", "pointerdown", "keydown"].forEach((ev) => addEventListener(ev, resetIdle, { passive: true }));
+  apply(); resetIdle();
+
+  return { say, hint, setEra, setMood, setChips, el: panel };
 }

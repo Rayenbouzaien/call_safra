@@ -702,6 +702,12 @@ async function main() {
   document.querySelectorAll("[data-lore]").forEach((el) => el.addEventListener("click", () => openLore(el.dataset.lore, el)));
   $("#btn-verifier").addEventListener("click", () => openLoupe(null, { own: true }));
   $("#btn-maths").addEventListener("click", () => openLoupe(null, { lab: true }));
+  // Inside the museum, « Entrer en 2016 » hands over to the museum's bridge instead of reloading.
+  $("#next-chapter").addEventListener("click", (e) => {
+    if (window.parent === window) return;
+    e.preventDefault();
+    window.parent.postMessage({ type: "future:next", from: 1 }, location.origin);
+  });
   $("#btn-aide").addEventListener("click", () => { closeView(); dialogue.begin(); runTutorial(); });
 
   const backdrop = $("#backdrop");

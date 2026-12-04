@@ -9,7 +9,7 @@ export function render({ challenge }) {
   return `
     <section class="challenge-app challenge--defi-01">
       <header class="challenge--defi-01__bar">
-        <a class="challenge--defi-01__back" href="/" data-return-capsule>← Capsule temporelle</a>
+        <a class="challenge--defi-01__back" href="/" data-return-capsule>← Musée</a>
         <span class="challenge--defi-01__title">${challenge.yearRange} · ${challenge.title}</span>
         <a class="challenge--defi-01__full" href="${LIBRARY_URL}" target="_blank" rel="noopener">Plein écran ↗</a>
       </header>
