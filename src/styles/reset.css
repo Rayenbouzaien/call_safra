@@ -28,6 +28,7 @@ select {
 button,
 a {
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 a {
@@ -47,6 +48,6 @@ video {
 }
 
 ::selection {
-  color: var(--color-bg);
-  background: var(--color-accent);
+  color: var(--accent-ink);
+  background: var(--accent);
 }
