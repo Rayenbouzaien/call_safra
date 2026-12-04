@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scène 1 — La Salle des Années</title>
+<link rel="stylesheet" href="vendor/xterm.css">
+<script type="importmap">{ "imports": {
+  "@xterm/xterm": "./vendor/xterm.js",
+  "@xterm/addon-fit": "./vendor/addon-fit.js"
+} }</script>
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  #stage { position: relative; width: 1280px; height: 720px; overflow: hidden; background: #000;
+           font-family: Consolas, "Courier New", monospace; color: #f1e3cf; }
+  #c { position: absolute; inset: 0; width: 1280px; height: 720px; display: block; }
+  .layer { position: absolute; inset: 0; pointer-events: none; }
+  #vignette { background: radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(0,0,0,.75) 100%); }
+  #scan { display: none; }
+  #grain { opacity: .045; }
+  .bar { position: absolute; left: 0; right: 0; height: 56px; background: #000; }
+  #barT { top: 0; } #barB { bottom: 0; }
+  #loc { position: absolute; top: 74px; left: 48px; font-size: 13px; letter-spacing: 3px; color: #d9b98c;
+         border-left: 3px solid #d9925a; padding: 4px 12px; background: rgba(10,6,4,.55); opacity: 0; }
+  #loc b { display: block; font-size: 18px; color: #fff3e0; letter-spacing: 2px; }
+  #title { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+           opacity: 0; text-align: center; }
+  #title .k { font-size: 14px; letter-spacing: 8px; color: #d9925a; }
+  #title .h { font-family: Georgia, serif; font-size: 54px; color: #fff1dc; margin-top: 10px; letter-spacing: 2px; }
+  #title .s { font-size: 13px; letter-spacing: 4px; color: #8f7b66; margin-top: 14px; }
+  #dlg { position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); width: 880px; min-height: 92px;
+         background: linear-gradient(180deg, rgba(18,11,7,.88), rgba(10,6,4,.92)); border: 1px solid rgba(217,146,90,.55);
+         border-radius: 4px; padding: 26px 28px 44px; box-sizing: border-box; opacity: 0;
+         box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 12px 40px rgba(0,0,0,.6); }
+  #dlg.cur { border-color: rgba(70,225,255,.6); background: linear-gradient(180deg, rgba(4,16,20,.9), rgba(2,9,12,.93)); }
+  #name { position: absolute; top: -14px; left: 22px; font-size: 13px; letter-spacing: 3px; padding: 4px 12px;
+          background: #d9925a; color: #1a0f08; font-weight: bold; }
+  #dlg.cur #name { background: #46e1ff; color: #021014; }
+  #dlg.plq #name { background: #b9a88f; }
+  #text { font-size: 21px; line-height: 1.45; white-space: pre-wrap; }
+  #dlg.cur #text { color: #b8f4ff; text-shadow: 0 0 8px rgba(70,225,255,.55); }
+  #dlg.plq #text { font-family: Georgia, serif; font-style: italic; color: #efe2c8; }
+  #dlg.th #text { color: #cdbba3; font-style: italic; }
+  #card { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; }
+  #card .box { width: 620px; border: 1px solid #46e1ff; background: rgba(2,10,13,.92); padding: 30px 36px;
+               box-shadow: 0 0 40px rgba(70,225,255,.25), inset 0 0 30px rgba(70,225,255,.08); }
+  #card .k { color: #46e1ff; letter-spacing: 6px; font-size: 13px; }
+  #card .h { color: #e9fbff; font-size: 34px; margin: 10px 0 22px; letter-spacing: 1px; }
+  #card .in { border: 1px solid rgba(70,225,255,.5); padding: 12px 14px; color: #b8f4ff; font-size: 18px; }
+  #card .row { display: flex; justify-content: space-between; margin-top: 14px; font-size: 13px; color: #6fa9b5; letter-spacing: 2px; }
+  #card .btn { border: 1px solid #46e1ff; color: #021014; background: #46e1ff; padding: 6px 14px; font-weight: bold; }
+  #card .hint { border: 1px solid rgba(70,225,255,.5); color: #46e1ff; padding: 6px 14px; }
+  #hud { position: absolute; top: 96px; left: 50%; transform: translateX(-50%); width: 520px; opacity: 0;
+         border: 2px solid #ff5b4a; background: rgba(14,4,3,.88); padding: 18px 24px; color: #ffb8ab; font-size: 18px; line-height: 1.6;
+         box-shadow: 0 0 30px rgba(255,70,50,.3); }
+  #hud .t { color: #ff6f5e; font-weight: bold; letter-spacing: 3px; }
+  #hud .r { color: #ff5b4a; }
+  /* "press Enter" button: inside the box, bottom right, in the speaker's colour; clickable */
+  #next { position: absolute; right: 18px; bottom: 11px; display: flex; align-items: center; gap: 9px; opacity: 0;
+          font-size: 12px; letter-spacing: 3px; color: #f3e6d0; white-space: nowrap; cursor: pointer; pointer-events: none;
+          text-shadow: 0 0 8px rgba(0,0,0,.95), 0 0 2px rgba(0,0,0,.9); user-select: none; }
+  #next .key { display: inline-block; padding: 4px 11px 5px; border-radius: 5px; font-size: 13px; font-weight: bold; letter-spacing: 2px;
+               color: #1a0f08; background: #d9925a; text-shadow: none;
+               box-shadow: 0 3px 0 #8a5328, 0 0 16px rgba(217,146,90,.55); transition: transform .06s, box-shadow .06s; }
+  #next:hover .key { filter: brightness(1.12); }
+  #next:active .key { transform: translateY(2px); box-shadow: 0 1px 0 #8a5328, 0 0 16px rgba(217,146,90,.55); }
+  #dlg.cur #next .key { background: #46e1ff; color: #021014; box-shadow: 0 3px 0 #1d7f93, 0 0 16px rgba(70,225,255,.55); }
+  #dlg.plq #next .key { background: #b9a88f; box-shadow: 0 3px 0 #6f634f, 0 0 16px rgba(185,168,143,.45); }
+  #fade { background: #000; opacity: 1; pointer-events: none; }
+  #hud, #loc, #dlg { pointer-events: none; }   /* display-only overlays must not steal clicks from the terminal */
+
+  /* ---- "Connect" button on the challenge card (only once the challenge starts) ---- */
+  #connect { display: none; margin-top: 16px; width: 100%; padding: 9px; box-sizing: border-box; cursor: pointer;
+             font: 13px Consolas, monospace; letter-spacing: 3px; color: #46e1ff; background: rgba(70,225,255,.06);
+             border: 1px dashed rgba(70,225,255,.7); }
+  #connect:hover { background: rgba(70,225,255,.16); }
+  #stage.challenge #connect { display: block; }
+
+  /* ---- Terminal panel (visual only) ---- */
+  #term-wrap { position: absolute; left: 50%; top: 330px; width: 980px; height: 540px; display: none; flex-direction: column;
+               transform: translate(-50%, -50%) scale(.96); opacity: 0; transition: opacity .25s, transform .25s;
+               background: #070b09; border: 1px solid #3c5a4f; border-radius: 8px; overflow: hidden;
+               box-shadow: 0 0 0 1px #000, 0 20px 60px rgba(0,0,0,.8), 0 0 50px rgba(70,225,255,.12); }
+  #term-wrap.open { display: flex; }
+  #term-wrap.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .term-head { display: flex; align-items: center; gap: 8px; padding: 9px 14px; background: #121a16;
+               border-bottom: 1px solid #23332c; font-size: 13px; color: #8fa89c; letter-spacing: 1px; }
+  .term-head .dot { width: 11px; height: 11px; border-radius: 50%; }
+  .term-head .r { background: #ff5f56; } .term-head .y { background: #ffbd2e; } .term-head .g { background: #27c93f; }
+  .term-head .title { flex: 1; text-align: center; }
+  .term-head .title b { color: #d9925a; font-weight: normal; }
+  #term-close { background: none; border: 1px solid #3c5a4f; color: #8fa89c; font: 12px Consolas, monospace;
+                padding: 2px 9px; cursor: pointer; border-radius: 3px; }
+  #term-close:hover { color: #ff5b4a; border-color: #ff5b4a; }
+  .term-body { position: relative; flex: 1; min-height: 0; padding: 12px 16px; background: #070b09; }
+  .term-body .xterm { height: 100%; }
+  .term-body .xterm-viewport { background: #070b09 !important; }
+  .term-body::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 5;   /* CRT scanlines */
+                      background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px); }
+  @keyframes blink { 50% { opacity: 0; } }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" width="1280" height="720"></canvas>
+  <canvas id="grain" class="layer" width="640" height="360" style="width:1280px;height:720px"></canvas>
+  <div id="scan" class="layer"></div>
+  <div id="vignette" class="layer"></div>
+  <div id="loc"><b>SALLE DES ANNÉES</b>MUSÉE DE LA CIVILISATION · AILE EST</div>
+  <div id="dlg"><div id="name">NOUR</div><div id="text"></div><div id="next" role="button" aria-label="Continuer (Entrée)">APPUIE SUR <span class="key">ENTRÉE ↵</span></div></div>
+  <div id="card">
+    
+    
+    
+    
+    <div class="box">
+    <div class="k">DÉFI 01 · EXPOSITION RESTREINTE 2041</div>
+    <div class="h">Trouve le mot de passe de la porte.</div>
+    <div class="in" id="cardIn">MOT DE PASSE : _</div>
+    <div class="row"><span>TENTATIVES ÉCHOUÉES : 48 213</span><span><span class="hint">DEMANDER AU CONSERVATEUR</span>&nbsp;&nbsp;<span class="btn">VALIDER</span></span></div>
+    <button id="connect">▶ SE CONNECTER AU PORT DE MAINTENANCE</button>
+  </div></div>
+  <div id="term-wrap">
+    <div class="term-head">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <span class="title"><b>guest@keypad-2041</b> · port de maintenance · MuseOS 4.1</span>
+      <button id="term-close" title="Fermer">✕</button>
+    </div>
+    <div class="term-body" id="term"></div>
+  </div>
+  <div id="hud"><div class="t">EXPOSITION RESTREINTE · 2041</div>PERSONNEL AUTORISÉ UNIQUEMENT<br><br><span id="hudIn">MOT DE PASSE : _</span><br><span class="r">TENTATIVES ÉCHOUÉES : 48 213</span><br><span style="opacity:.6">&gt; verrouillage : DÉSACTIVÉ</span></div>
+  <div class="bar" id="barT"></div><div class="bar" id="barB"></div>
+  <div id="title" class="layer">
+    <div class="k">SCENE 01</div>
+    <div class="h">La Salle des Années</div>
+    <div class="s">CYBER ESCAPE · MUSÉE DE LA CIVILISATION</div>
+  </div>
+  <div id="fade" class="layer"></div>
+</div>
+<script type="module" src="./fullscreen.js"></script>
+<script type="module" src="./story.js"></script>
+</body>
+</html>

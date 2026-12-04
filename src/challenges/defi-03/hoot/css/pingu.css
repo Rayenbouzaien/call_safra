@@ -1,0 +1,214 @@
+/*
+ * Pingu mascot: docked bottom-right, above the timeline footer.
+ * The artwork is inlined by js/ui/pingu.js, so mood groups are styled here.
+ */
+
+#pingu-slot {
+  position: fixed;
+  right: clamp(14px, 3vw, 30px);
+  bottom: clamp(104px, 13vh, 136px);
+  z-index: 40;
+  width: clamp(104px, 12vw, 112px);
+  pointer-events: none;
+}
+
+#pingu-slot:empty {
+  display: none;
+}
+
+#pingu-slot[data-pingu="loading"] {
+  opacity: 0;
+}
+
+#pingu-slot[data-pingu="ready"] {
+  opacity: 1;
+  transition: opacity 180ms ease;
+}
+
+.pingu-wrap {
+  position: relative;
+  display: grid;
+  width: 100%;
+  justify-items: end;
+  pointer-events: auto;
+}
+
+.pingu-button {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink, #e9eefc);
+  font: inherit;
+  line-height: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pingu-button:focus-visible {
+  outline: 2px solid var(--story-accent, #f4d35e);
+  outline-offset: 4px;
+}
+
+.pingu-button--fallback {
+  width: 68px;
+  height: 68px;
+  border: 1px solid var(--story-line, rgb(255 255 255 / 0.16));
+  border-radius: 50%;
+  background: var(--story-soft, rgb(244 211 94 / 0.12));
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  line-height: 68px;
+  text-transform: uppercase;
+}
+
+#pingu {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 10px 18px rgb(0 0 0 / 0.38));
+  transition: filter 200ms ease;
+}
+
+/* Only one eye set and one beak are visible for the current mood. */
+#pingu [id^="eyes-"],
+#pingu [id^="beak-"] {
+  display: none;
+}
+
+#pingu[data-mood="happy"] #eyes-happy,
+#pingu[data-mood="sad"] #eyes-sad,
+#pingu[data-mood="angry"] #eyes-angry,
+#pingu[data-mood="scared"] #eyes-scared,
+#pingu[data-mood="surprised"] #eyes-surprised,
+#pingu[data-mood="sleeping"] #eyes-sleeping {
+  display: inline;
+}
+
+#pingu:not([data-mood="surprised"]) #beak-closed {
+  display: inline;
+}
+
+#pingu[data-mood="surprised"] #beak-open {
+  display: inline;
+}
+
+#pingu[data-mood="angry"] {
+  animation: pingu-shake 300ms infinite;
+}
+
+#pingu[data-mood="sad"] {
+  filter: saturate(0.4) brightness(0.82) drop-shadow(0 10px 18px rgb(0 0 0 / 0.38));
+}
+
+#pingu[data-mood="scared"] {
+  filter: drop-shadow(0 0 12px rgb(142 224 142 / 0.22)) drop-shadow(0 10px 18px rgb(0 0 0 / 0.38));
+}
+
+#pingu[data-mood="sleeping"] {
+  animation: pingu-bob 3s ease-in-out infinite;
+  opacity: 0.82;
+}
+
+#pingu[data-mood="angry"] .g-top {
+  stop-color: #f03e3e;
+}
+
+#pingu[data-mood="angry"] .g-bot {
+  stop-color: #862e2e;
+}
+
+#pingu[data-mood="sleeping"] .g-bot {
+  stop-color: #7d8bd6;
+}
+
+.pingu-button.is-pulsing {
+  animation: pingu-pulse 320ms ease-out;
+}
+
+.pingu-bubble {
+  position: absolute;
+  right: calc(100% + 12px);
+  bottom: 56%;
+  width: max-content;
+  max-width: min(190px, 46vw);
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--story-line, rgb(255 255 255 / 0.16));
+  border-radius: 12px 12px 2px 12px;
+  background: rgb(8 14 26 / 0.96);
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.35);
+  color: var(--ink, #e9eefc);
+  font-size: 12px;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  opacity: 0;
+  transform: translateX(6px) scale(0.98);
+  transform-origin: right bottom;
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+  pointer-events: none;
+}
+
+.pingu-bubble:empty {
+  display: none;
+}
+
+.pingu-bubble.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes pingu-shake {
+  25% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes pingu-bob {
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+@keyframes pingu-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.08);
+  }
+}
+
+@media (max-width: 640px) {
+  #pingu-slot {
+    right: 14px;
+    width: 104px;
+  }
+
+  .pingu-bubble {
+    max-width: min(180px, 54vw);
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #pingu[data-mood="angry"],
+  #pingu[data-mood="sleeping"],
+  .pingu-button.is-pulsing {
+    animation: none;
+  }
+
+  .pingu-bubble {
+    transition: none;
+  }
+}

@@ -1,42 +1,64 @@
-/* All selectors are scoped to .challenge--defi-03 to prevent cross-challenge leakage. */
+/* Défi 03 · Hoot. Every selector stays under the challenge's own root class. */
 .challenge--defi-03 {
-  --challenge-accent: var(--color-accent);
-  min-height: 100vh;
-  padding: clamp(1.5rem, 4vw, 3.5rem);
-  color: #edf2f7;
-  background:
-    radial-gradient(circle at 80% 18%, color-mix(in srgb, var(--challenge-accent) 18%, transparent), transparent 31rem),
-    linear-gradient(135deg, #101522, #151b2a 55%, #0d111b);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100%;
+  overflow: hidden;
+  color: #e8ecf7;
+  background: #05070d;
 }
 
-.challenge--defi-03 .challenge-app__header,
-.challenge--defi-03 .challenge-app__footer {
+.challenge--defi-03 .hoot-nav {
   display: flex;
+  flex: 0 0 auto;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  align-items: center;
-  color: rgba(237, 242, 247, 0.62);
-  font: 600 0.68rem/1.4 var(--font-mono);
-  letter-spacing: 0.12em;
+  padding: 0.5rem clamp(0.75rem, 3vw, 1.75rem);
+  border-bottom: 1px solid rgb(142 162 255 / 0.28);
+  background: linear-gradient(180deg, #0d1526, #080d18);
+  color: rgb(232 236 247 / 0.68);
+  font: 600 0.7rem/1.5 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
 }
 
-.challenge--defi-03 .challenge-app__brand {
-  color: #fff;
-  font: 800 0.9rem/1 var(--font-display);
-  letter-spacing: 0.05em;
+.challenge--defi-03 .hoot-nav__back,
+.challenge--defi-03 .hoot-nav__full {
+  color: #9db0ff;
+  text-decoration: none;
+  white-space: nowrap;
 }
-.challenge--defi-03 .challenge-app__brand span { color: var(--challenge-accent); }
-.challenge--defi-03 .challenge-app__main { width: min(100%, 760px); margin: clamp(4rem, 12vh, 8rem) auto; }
-.challenge--defi-03 .challenge-app__eyebrow { color: var(--challenge-accent); font: 700 0.72rem/1.5 var(--font-mono); letter-spacing: 0.16em; }
-.challenge--defi-03 h1 { margin: 1rem 0; font: 800 clamp(2.6rem, 7vw, 5.6rem)/0.98 var(--font-display); letter-spacing: -0.06em; }
-.challenge--defi-03 .challenge-app__description { max-width: 620px; color: rgba(237, 242, 247, 0.7); font-size: 1.05rem; line-height: 1.8; }
-.challenge--defi-03 .challenge-app__status { display: flex; gap: 1rem; align-items: flex-start; margin: 2.5rem 0; padding: 1.25rem; border: 1px solid rgba(255, 255, 255, 0.13); background: rgba(255, 255, 255, 0.045); }
-.challenge--defi-03 .challenge-app__status-dot { width: 0.65rem; height: 0.65rem; flex: 0 0 auto; margin-top: 0.35rem; border-radius: 50%; background: var(--challenge-accent); box-shadow: 0 0 1rem var(--challenge-accent); }
-.challenge--defi-03 .challenge-app__status p { margin: 0.45rem 0 0; color: rgba(237, 242, 247, 0.6); font-size: 0.9rem; }
-.challenge--defi-03 .challenge-app__exit { display: inline-flex; margin-top: 0.5rem; color: #fff; font-weight: 700; }
-.challenge--defi-03 .challenge-app__footer { padding-top: 1.5rem; border-top: 1px solid rgba(255, 255, 255, 0.12); }
-@media (max-width: 600px) {
-  .challenge--defi-03 .challenge-app__header,
-  .challenge--defi-03 .challenge-app__footer { align-items: flex-start; flex-direction: column; }
+
+.challenge--defi-03 .hoot-nav__back:hover,
+.challenge--defi-03 .hoot-nav__back:focus-visible,
+.challenge--defi-03 .hoot-nav__full:hover,
+.challenge--defi-03 .hoot-nav__full:focus-visible {
+  color: #dbe2ff;
+  text-decoration: underline;
+}
+
+.challenge--defi-03 .hoot-nav__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: rgb(232 236 247 / 0.82);
+}
+
+.challenge--defi-03 .challenge--defi-03__frame {
+  flex: 1 1 auto;
+  display: block;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: #05070d;
+}
+
+@media (max-width: 640px) {
+  .challenge--defi-03 .hoot-nav__title {
+    display: none;
+  }
 }

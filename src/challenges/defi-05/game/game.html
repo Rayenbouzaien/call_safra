@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cyber Escape</title>
+<!-- The game shell: plays the scenes (prologue → story → story2 → story3) in an iframe, so fullscreen survives the
+     page change between scenes (a browser leaves fullscreen whenever the page itself navigates).
+     game.html                 start from the prologue
+     game.html?scene=story3    start from a given scene page (prologue, story, story2, story3; extra params pass through)
+     The scenes' own ⛶ button and F key (fullscreen.js) ask this page to toggle, via postMessage. -->
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #000; }
+  #start { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center;
+           text-align: center; cursor: pointer; font-family: Consolas, "Courier New", monospace; color: #f3e6d0;
+           background: radial-gradient(ellipse at center, rgba(20,12,6,.9), rgba(0,0,0,.97) 70%); transition: opacity .6s; }
+  #start.gone { opacity: 0; pointer-events: none; }
+  #start .k { font-size: 14px; letter-spacing: 8px; color: #d9925a; }
+  #start .h { font-family: Georgia, serif; font-size: 64px; color: #fff1dc; margin-top: 12px; letter-spacing: 3px; }
+  #start .s { font-size: 13px; letter-spacing: 4px; color: #8f7b66; margin-top: 14px; }
+  #start .go { margin-top: 58px; display: flex; align-items: center; gap: 12px; font-size: 16px; letter-spacing: 4px;
+               animation: pulse 1.6s ease-in-out infinite; }
+  #start .key { display: inline-block; padding: 4px 12px 5px; border-radius: 6px; font-weight: bold; letter-spacing: 2px; font-size: 15px;
+                color: #1a0f08; background: #d9925a; box-shadow: 0 3px 0 #8a5328, 0 0 16px rgba(217,146,90,.55); }
+  #start .win { margin-top: 26px; font-size: 12px; letter-spacing: 3px; color: #6f5a44; background: none; border: 0; cursor: pointer;
+                font-family: inherit; border-bottom: 1px dotted #6f5a44; padding: 2px 0; }
+  #start .win:hover { color: #d9b98c; }
+  #start .tip { position: absolute; bottom: 28px; font-size: 11px; letter-spacing: 3px; color: #4f4234; }
+  @keyframes pulse { 50% { opacity: .6; } }
+</style>
+</head>
+<body>
+<iframe id="game" title="Cyber Escape" allow="fullscreen; autoplay; clipboard-read; clipboard-write"></iframe>
+<div id="start">
+  <div class="k">NUIT DE L'INFO 2026</div>
+  <div class="h">Cyber Escape</div>
+  <div class="s">LE MUSÉE DE LA CIVILISATION</div>
+  <div class="go">APPUIE SUR <span class="key">ENTRÉE ↵</span> POUR JOUER EN PLEIN ÉCRAN</div>
+  <button class="win" id="win" type="button">ou jouer dans une fenêtre</button>
+  <div class="tip">F : PLEIN ÉCRAN ON / OFF · ÉCHAP : QUITTER LE PLEIN ÉCRAN</div>
+</div>
+<script>
+  const SCENES = ["prologue", "story", "story2", "story3"];
+  const params = new URLSearchParams(location.search);
+  const scene = SCENES.includes(params.get("scene")) ? params.get("scene") : "prologue";
+  params.delete("scene");
+  const frame = document.getElementById("game");
+  const start = document.getElementById("start");
+  const qs = params.toString();
+  // the scene loads only once the player starts: a scene loading behind the start screen would take the keyboard
+  // focus (so Enter never reaches this page) and start playing unseen
+
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  function enter() {
+    const el = document.documentElement;
+    return (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el)?.catch?.(() => {});
+  }
+  function exit() { (document.exitFullscreen || document.webkitExitFullscreen)?.call(document); }
+  const toggle = () => (fsEl() ? exit() : enter());
+  // tell the scene (its ⛶ button label) whether we are fullscreen
+  const sync = () => frame.contentWindow?.postMessage({ type: "cyber-escape:fullscreen-state", on: !!fsEl() }, "*");
+  const focusGame = () => { frame.focus(); try { frame.contentWindow.focus(); } catch {} };
+
+  let begun = false;
+  function begin(full) {
+    if (begun) return;
+    begun = true;
+    if (full) enter();
+    start.classList.add("gone");
+    removeEventListener("keydown", onKey, true);
+    frame.src = `${scene}.html${qs ? "?" + qs : ""}`;   // its load handler gives it the keyboard
+  }
+  const onKey = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); begin(true); } };
+  addEventListener("keydown", onKey, true);
+  start.addEventListener("click", (e) => { if (e.target.id !== "win") begin(true); });
+  document.getElementById("win").addEventListener("click", (e) => { e.stopPropagation(); begin(false); });
+
+  // after each scene change: keyboard goes to the scene, the tab shows its title, its ⛶ button knows the state
+  frame.addEventListener("load", () => {
+    if (begun) focusGame();
+    try { document.title = `Cyber Escape · ${frame.contentDocument.title}`; } catch {}
+    sync();
+  });
+  addEventListener("message", (e) => { if (e.source === frame.contentWindow && e.data?.type === "cyber-escape:fullscreen") toggle(); });
+  document.addEventListener("fullscreenchange", () => { sync(); focusGame(); });
+  document.addEventListener("webkitfullscreenchange", sync);
+  // F on the shell itself (before the first click lands in the scene)
+  addEventListener("keydown", (e) => { if (begun && (e.key === "f" || e.key === "F") && !e.ctrlKey && !e.altKey && !e.metaKey) toggle(); });
+</script>
+</body>
+</html>

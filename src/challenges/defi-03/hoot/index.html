@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Hoot remembers the Internet, one era at a time. A small interactive story about connection.">
+  <meta name="theme-color" content="#080d18">
+  <title>Hoot: The Owl Who Remembers</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23102036'/%3E%3Ccircle cx='22' cy='28' r='9' fill='%23f4d35e'/%3E%3Ccircle cx='42' cy='28' r='9' fill='%23f4d35e'/%3E%3Ccircle cx='22' cy='28' r='4' fill='%230b1020'/%3E%3Ccircle cx='42' cy='28' r='4' fill='%230b1020'/%3E%3Cpath d='M32 34l7 8-7 5-7-5z' fill='%23f4a261'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/story.css">
+  <link rel="stylesheet" href="./css/pingu.css">
+  <link rel="stylesheet" href="./css/scene-2006.css">
+  <link rel="stylesheet" href="./css/scene-2008.css">
+  <link rel="stylesheet" href="./css/scene-2012.css">
+  <link rel="stylesheet" href="./css/scene-2016.css">
+  <link rel="stylesheet" href="./css/scene-2020.css">
+  <link rel="stylesheet" href="./css/scene-2022.css">
+  <!-- TODO(human): link ./css/eras.css here once the era stylesheet is delivered. -->
+</head>
+<body data-era="2006" data-year="2006">
+  <h1 class="sr-only">Hoot: The Owl Who Remembers</h1>
+
+  <main id="stage" aria-label="Hoot's timeline">
+    <header class="story-bar">
+      <div class="story-bar__brand">
+        <img class="story-bar__owl" src="./assets/owl.svg" alt="">
+        <span>Hoot</span>
+      </div>
+
+      <div class="story-bar__now">
+        <span id="year-display">2006</span>
+        <span id="era-display">Dial-up</span>
+      </div>
+
+      <div class="memory-badge" aria-label="Memory recovered">
+        <span aria-hidden="true">◈</span>
+        <span id="memory-value">90</span>
+      </div>
+    </header>
+
+    <div id="scene-root" class="scene-root"></div>
+
+    <footer class="story-footer">
+      <p class="controls-hint" aria-hidden="true">
+        <kbd>Tab</kbd> choose <span>·</span> <kbd>Enter</kbd> confirm
+      </p>
+      <nav class="timeline-wrap" aria-label="Memory timeline">
+        <ol id="timeline" class="timeline"></ol>
+      </nav>
+    </footer>
+  </main>
+
+  <div id="pingu-slot">
+    <!-- js/ui/pingu.js fetches and inlines assets/pingu.svg here. -->
+  </div>
+
+  <div id="announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <div id="transition" class="transition" hidden aria-hidden="true">
+    <img class="transition__hoot" src="./assets/owl.svg" alt="">
+    <div class="transition__copy">
+      <p class="transition__from" data-transition-from></p>
+      <p class="transition__year" data-transition-year></p>
+      <p class="transition__to" data-transition-to></p>
+    </div>
+    <p class="transition__era" data-transition-era></p>
+  </div>
+
+  <noscript>
+    <p class="noscript">Hoot needs JavaScript enabled to remember.</p>
+  </noscript>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

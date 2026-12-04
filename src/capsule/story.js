@@ -104,7 +104,8 @@ export const CHAPTERS = [
   },
   {
     n: 3, id: "fievre", years: [2021, 2030], name: "La fièvre du gain", tagline: "Tout devient une mise",
-    defi: null,
+    defi: 3, defiTitle: "Hoot, la chouette qui se souvient",
+    defiWhat: "Demande un rapport à une IA, vérifie chaque phrase et repère les erreurs qu'elle invente avec assurance.",
     owl: "owl-archive.png", mood: "angry",
     dialogue: [
       "2021. Regarde bien. Chaque écran est devenu une machine à sous.",

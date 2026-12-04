@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Hoot the owl">
+  <defs>
+    <linearGradient id="hoot-body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7a5840"/>
+      <stop offset="1" stop-color="#3d2a1e"/>
+    </linearGradient>
+  </defs>
+
+  <!-- wings -->
+  <ellipse cx="13" cy="38" rx="8" ry="16" fill="#4a3426" transform="rotate(14 13 38)"/>
+  <ellipse cx="51" cy="38" rx="8" ry="16" fill="#4a3426" transform="rotate(-14 51 38)"/>
+
+  <!-- ear tufts -->
+  <path d="M17 18 12 5l13 9z" fill="#33231a"/>
+  <path d="M47 18 52 5 39 14z" fill="#33231a"/>
+
+  <!-- body -->
+  <ellipse cx="32" cy="36" rx="20" ry="23" fill="url(#hoot-body)"/>
+  <ellipse cx="32" cy="42" rx="13" ry="14" fill="#d8b48d"/>
+
+  <!-- facial discs -->
+  <circle cx="24" cy="27" r="10" fill="#c9a27a"/>
+  <circle cx="40" cy="27" r="10" fill="#c9a27a"/>
+
+  <!-- eyes -->
+  <circle cx="24" cy="27" r="6" fill="#f7e9c4"/>
+  <circle cx="40" cy="27" r="6" fill="#f7e9c4"/>
+  <circle cx="24.5" cy="27.5" r="3" fill="#17100b"/>
+  <circle cx="40.5" cy="27.5" r="3" fill="#17100b"/>
+  <circle cx="25.5" cy="26.5" r="1" fill="#fff"/>
+  <circle cx="41.5" cy="26.5" r="1" fill="#fff"/>
+
+  <!-- beak -->
+  <path d="M32 32 36 38l-4 3-4-3z" fill="#f0a34a"/>
+
+  <!-- chest feathers -->
+  <path d="M21 45q11 5 22 0" stroke="#b98b62" stroke-width="1.5" fill="none" opacity=".55"/>
+  <path d="M24 49q8 4 16 0" stroke="#b98b62" stroke-width="1.5" fill="none" opacity=".4"/>
+
+  <!-- feet -->
+  <g stroke="#f0a34a" stroke-width="2.4" stroke-linecap="round">
+    <path d="M24 57l-3 4M28 57v4M32 57l3 4"/>
+    <path d="M33 57l-3 4M37 57v4M41 57l3 4"/>
+  </g>
+</svg>
