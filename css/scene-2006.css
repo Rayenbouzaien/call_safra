@@ -678,10 +678,10 @@ body[data-era="2006"] .scene {
   text-shadow: none;
 }
 
-.xp-popup--singles .xp-popup__titlebar--ad {
-  background: linear-gradient(180deg, #ffe066 0%, #ff7a00 54%, #c22e00 100%);
-  color: #3a1600;
-  text-shadow: none;
+.xp-popup--cashout .xp-popup__titlebar--ad {
+  background: linear-gradient(180deg, #b8ffb0 0%, #24b43a 54%, #0a6b18 100%);
+  color: #052b0a;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.35);
 }
 
 .xp-popup__system-icon {
@@ -824,9 +824,9 @@ body[data-era="2006"] .scene {
   background: linear-gradient(180deg, #e4fdff, #8fe9f7 54%, #47c9e0);
 }
 
-.xp-popup--singles .xp-ad__cta {
-  border-color: #a52e00;
-  background: linear-gradient(180deg, #fff0cf, #ffc04d 54%, #ff8a00);
+.xp-popup--cashout .xp-ad__cta {
+  border-color: #0a6b18;
+  background: linear-gradient(180deg, #fffbe0, #ffd93d 54%, #d9a400);
 }
 
 .xp-blink {

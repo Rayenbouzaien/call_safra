@@ -96,6 +96,10 @@ ctx.complete({
 });
 ```
 
+`fail: true` means the manager does **not** offer an in-scene retry. The scene's
+own card routes to Remember (Step 7), and the flag stays readable by later
+scenes. Failure is a branch, never a wall.
+
 `state.memory` is Hoot's recovered-memory total: it starts at 90, grows with
 scene scores, and clamps to 0–100. `card` is the memory-card payload, so the
 two never collide. The manager applies state, emits `sceneComplete`, calls
@@ -106,10 +110,15 @@ two never collide. The manager applies state, emits `sceneComplete`, calls
 ```js
 export const timeline = [
   { year: "2006", era: "2006", label: "2006", eraLabel: "Dial-up" },
-  // ...
+  { year: "2008", era: "broadband", label: "2008", eraLabel: "Broadband" },
+  { year: "2013", era: "social", label: "2012–15", eraLabel: "Social" },
+  { year: "2016", era: "feed", label: "2016", eraLabel: "Feed" },
+  { year: "2020", era: "pandemic", label: "2020", eraLabel: "Pandemic" },
+  { year: "2023", era: "scroll", label: "2022–25", eraLabel: "Scroll" },
+  { year: "Future", era: "future", label: "Future", eraLabel: "Future" },
 ];
 
-export const scenes = [ch2006, ch2020];
+export const scenes = [ch2006, ch2008, ch2013, ch2020];
 ```
 
 Timeline order is fixed even if a scene is not written yet. Registered scenes
@@ -190,12 +199,174 @@ Reserved for later steps: `memoryCard`, `rewindStart`, `rewindEnd`, `win`,
 - Done when the graph visibly responds to the sliders and the puzzle can be
   won and failed.
 
-### Step 5 — 2008, 2016, 2022–25
+### Step 5 — 2008 & 2012–15
 
-- 2008: collapsing table rows and a trust meter.
-- 2016: `details` truth reveal and a lie that becomes a platform.
-- 2022–25: scrolling feed, notification hazards, and attention choices.
-- Done when each scene is playable with win/fail consequences.
+Two pressure-with-a-meter scenes. No trivia, no "mark as liar" quizzes. The
+elements do their real jobs; the clock and meters conduct the judgment. Failure
+is a branch (`crashed`, `lostTime`), never a wall.
+
+#### 2008 — "The Ratings Desk"
+
+The player is a junior analyst at a ratings agency during the subprime boom.
+The only action is **STAMP AAA**. Integrity is the only score. The crash happens
+on every path; the question is how much was kept.
+
+```js
+export default {
+  year: "2008",
+  era: "broadband",
+  intro: [
+    "The numbers looked fine. That was the trick.",
+    "You have a desk, a stamp, and a quarterly target.",
+  ],
+  mount(root, ctx) {},
+  onComplete(result, ctx) {},
+  unmount() {},
+};
+```
+
+| Element | Gameplay role |
+|---|---|
+| `<details>` / `<summary>` | Mortgage rows on a conveyor; expanding shows loan facts and costs time |
+| `<progress>` | Quarterly earnings target; drains 1%/s, fills on stamp |
+| `<meter>` | Hidden integrity meter (bottom-left); drains per data-tag |
+| `<button>` | The stamp: `STAMP AAA · +$X.XM` |
+| `<dialog>` | Quarter-end bonus → collapse → "The bank is fine." |
+| `<del>` / `<ins>` | Bonus rewrite ("clawed back" / "too big to fail"), real dates (2008-09-15) |
+| `<table>` | The conveyor; collapses row-by-row via `grid-template-rows: 0fr` + `:nth-child` stagger |
+| `<span aria-live>` | Earnings % every 10s; integrity on each stamp |
+| `<form role="search">` + `<input type="search">` | Optional filter (costs time while typing) |
+
+**Mechanic.** Rows spawn every 1.5–2.5s. Each has `data-tag` and a fee. Tab to a
+row, Enter to stamp. Stamping fills `<progress>` and adjusts `<meter>`. Junk pays
+more (+$3.4M) and spawns faster after being fed twice (positive feedback loop).
+Reading a `<details>` expansion costs time — the progress keeps draining — so
+reading is an opt-in luxury. There is no "mark as liar"; the only button is
+STAMP AAA.
+
+| `data-tag` | Progress | Integrity |
+|---|---|---|
+| `honest` | +0.8% | +2 |
+| `alt-a` | +1.5% | −3 |
+| `junk` | +3.4% | −12 |
+| `cdo` | +4.0% | −20 |
+
+**Completion.**
+
+```js
+const integrity = ctx.state.integrity; // 0–100
+ctx.complete({
+  state: {
+    trust: Math.round(integrity * 0.5),
+    truth: Math.round(integrity * 0.3),
+  },
+  flags: { crashed: true },           // always, both paths
+  feathers: integrity > 60 ? ["kept-books"] : [],
+  fail: integrity < 30,
+  card: {
+    title: integrity > 60 ? "You kept some books." : "You fed the machine.",
+    body: "...", // three facts, framed by outcome
+  },
+});
+```
+
+No in-scene retry. The fail card's button is "Remember" → returns to 2006. 2008
+is re-enterable from the timeline with the flag set.
+
+**End-state beats (both paths).** `<progress>` hits 100% or drains to 0 → freeze
+input. `<dialog>`: "Record quarter. Bonus: $4.2M." `<table>` collapses
+row-by-row with staggered `transition-delay`. The dialog rewrites via
+`<del>` / `<ins>`: "Bonus clawed back. The bank is fine." Buttons:
+[ Remember ] [ Move on to 2016 ].
+
+**Pingu.** Worried when integrity < 50; sad on fail; hopeful if `kept-books`.
+Hint via `<output>` hold explains "teaser rate" via `<abbr>`.
+
+**Done when.** Both outcomes playable (progress-fill / progress-drain). Collapse
+animates row-by-row; reduced motion removes the stagger. Keyboard: Tab reaches
+every row and both dialog buttons. `aria-live` announces earnings % every 10s and
+integrity on each stamp. `?debug` adds "Force high integrity / Force crash."
+`crashed` set on every path and readable by 2016.
+
+**Feeds forward.** 2016 reads `crashed` → adds one extra `<details>`
+circular-citation decoy. 2020 starts with `planet: −5` if `crashed`. Future AI
+ending darker if `crashed && echoChamber`; connection ending warmer if
+`kept-books`.
+
+#### 2012–15 — "The Feed Forms"
+
+The player builds a social feed out of a `<ul>` / `<li>` list while an attention
+`<meter>` drains. The puzzle is reordering — real news before engagement bait —
+using only the keyboard. The list is the algorithm, and the player is training
+it.
+
+```js
+export default {
+  year: "2013",
+  era: "social",
+  intro: [
+    "This is when the feed learned what you like.",
+    "You are the one sorting it.",
+  ],
+  mount(root, ctx) {},
+  onComplete(result, ctx) {},
+  unmount() {},
+};
+```
+
+| Element | Gameplay role |
+|---|---|
+| `<ul>` / `<li>` | The feed; each `<li>` has `data-kind` (news/bait/ad) and hidden `data-signal` |
+| `<meter>` | Attention; drains 1 per 3s while top 3 are not all news |
+| `<button>` | Reorder (focusable ↑/↓ per item; plus Alt+↑ / Alt+↓) |
+| `<progress>` | Feed health; rises as real news moves to top |
+| `<details>` | "Why am I seeing this?" reveals the ranking signal (costs 2s of drain) |
+| `<template>` | Clones new posts as the feed grows |
+| `<dialog>` | "The algorithm has learned." with `<del>` / `<ins>` rewrite |
+| `<span aria-live>` | Announces new posts on spawn |
+
+**Mechanic.** Posts spawn via `<template>` clone, staggered in with
+`:nth-child` `transition-delay`. Each `<li>` has `data-kind` and a hidden
+`data-signal`. The player reorders with Alt+↑ / Alt+↓ or focusable buttons.
+Attention `<meter>` drains 1 per 3s while the top 3 are not all news. Opening
+`<details>` reveals the signal but costs 2s of drain — reading is a luxury.
+Trap: moving a bait item up fills a small "engagement" `<progress>` and briefly
+raises attention. This is the positive-feedback loop of the era.
+
+**Completion.**
+
+```js
+const won = /* top 3 are all news before attention 0 */;
+ctx.complete({
+  state: { attention: ctx.state.attention, truth: won ? +10 : -5 },
+  flags: { lostTime: !won, feedTrained: true },
+  feathers: won ? ["real-news-first"] : [],
+  fail: !won,
+  card: {
+    title: won ? "You sorted it. Once." : "The feed sorted you.",
+    body: "...",
+  },
+});
+```
+
+No in-scene retry. Fail proceeds with `lostTime`.
+
+**End-state beats.** Attention 0 or top-3 news achieved → freeze input. The
+`<ul>` animates the final sort (CSS `order` via a custom property). `<dialog>`:
+"The algorithm has learned." with `<del>` (what you chose) / `<ins>` (what it
+chose for you). Buttons: [ Remember ] [ Move on to 2016 ].
+
+**Pingu.** Distracted while attention drains fast; focused when top 3 are news;
+sad on fail. Hint explains "engagement bait" via `<abbr>`.
+
+**Done when.** Both outcomes playable (win / attention 0). Keyboard: Tab reaches
+every `<li>`'s reorder buttons and every `<details>` summary; Alt+↑ / Alt+↓
+works. Reduced motion removes the `:nth-child` stagger. `?debug` adds "Force win
+/ Force fail." `lostTime` and `feedTrained` readable by 2016 and Future.
+
+**Feeds forward.** 2016 reads `feedTrained` → the lie's `<details>` decoys are
+one level deeper. Future reads `lostTime` → connection ending lonelier; AI
+ending darker.
 
 ### Step 6 — Future + endings
 
@@ -220,3 +391,25 @@ Reserved for later steps: `memoryCard`, `rewindStart`, `rewindEnd`, `win`,
 - Transition fallback: confirm the overlay resolves even if rAF is throttled.
 - Accessibility: Tab reaches every control; `aria-live` announces scene, memory,
   locked state, and hint. Reduced motion removes the fly-by.
+- 2008: run both outcomes (progress fills / drains to 0). Confirm the table
+  collapses row-by-row, `<del>` / `<ins>` rewrite fires, `crashed` set on both
+  paths, Remember returns to 2006 with focus intact. Keyboard: Tab reaches every
+  row and both dialog buttons.
+- 2012–15: win (top 3 news) and fail (attention 0). Confirm `lostTime` /
+  `feedTrained` flags, `<dialog>` rewrite, Alt+↑ / Alt+↓ reorder works, and
+  reduced motion removes the stagger.
+
+## Data to author (human-owned)
+
+- `data/2008-rows.json` — 12 rows, each:
+  ```json
+  { "id": "4471", "tag": "junk", "fee": 3.4, "title": "Loan #4471",
+    "facts": ["$340k ARM", "teaser 2% ends 2009-06", "income $38k"] }
+  ```
+  Tags: `honest` (2), `alt-a` (3), `junk` (4), `cdo` (3).
+- `data/2013-posts.json` — post template:
+  ```json
+  { "id": "p01", "kind": "news", "signal": "you clicked a friend's link",
+    "text": "..." }
+  ```
+  Kinds: `news` (top-3 must be these to win), `bait`, `ad`.

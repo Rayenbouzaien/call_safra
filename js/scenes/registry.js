@@ -1,4 +1,6 @@
 import ch2006 from "./ch2006.js";
+import ch2008 from "./ch2008.js";
+import ch2012 from "./ch2012.js";
 
 /**
  * Timeline order is fixed. A timeline entry is visible even before its scene
@@ -7,10 +9,10 @@ import ch2006 from "./ch2006.js";
 export const timeline = [
   { year: "2006", era: "2006", label: "2006", eraLabel: "Dial-up" },
   { year: "2008", era: "broadband", label: "2008", eraLabel: "Broadband" },
-  { year: "2012", era: "social", label: "2012–15", eraLabel: "Social" },
+  { year: "2013", era: "social", label: "2012–15", eraLabel: "Social" },
   { year: "2016", era: "feed", label: "2016", eraLabel: "Feed" },
   { year: "2020", era: "pandemic", label: "2020", eraLabel: "Pandemic" },
-  { year: "2022", era: "scroll", label: "2022–25", eraLabel: "Scroll" },
+  { year: "2023", era: "scroll", label: "2022–25", eraLabel: "Scroll" },
   { year: "Future", era: "future", label: "Future", eraLabel: "Future" },
 ];
 
@@ -20,9 +22,6 @@ export const timeline = [
  */
 export const scenes = [
   ch2006,
-  // Step 4: import ch2020 from "./ch2020.js";
-  // Step 5: import ch2008 from "./ch2008.js";
-  // Step 5: import ch2016 from "./ch2016.js";
-  // Step 5: import ch2022 from "./ch2022.js";
-  // Step 6: import future from "./future.js";
+  ch2008,
+  ch2012,
 ];

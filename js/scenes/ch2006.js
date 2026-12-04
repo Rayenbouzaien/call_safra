@@ -56,7 +56,7 @@ const TEXT = {
     value: (value) => `${value}%`,
   },
   notice: {
-    trap: "Trap! Progress −15%. Virus +1.",
+    trap: (penalty) => `Trap! Progress −${penalty}%. Virus +1.`,
     virusHigh: "Virus level critical. One more crash and the line is gone.",
     blocked: "That ad type will not return.",
     paused: "The line is paused. Press Retry in the blue system dialog.",
@@ -86,13 +86,13 @@ const TEXT = {
       canBlock: true,
       blinking: false,
     },
-    singles: {
-      type: "singles",
-      title: "HOT SINGLES",
-      body: "Hot singles near you",
-      cta: "MEET NOW",
-      closeLabel: "Close dating ad",
-      className: "xp-popup--singles",
+    cashout: {
+      type: "cashout",
+      title: "YOU WON $1,000!",
+      body: "You won $1,000! Click to cash out.",
+      cta: "CASH OUT",
+      closeLabel: "Close cash prize ad",
+      className: "xp-popup--cashout",
       canBlock: false,
       blinking: true,
     },
@@ -164,9 +164,12 @@ const TEXT = {
   toastMs: 3200,
 };
 
-const CONNECT_MS = 35000;
+const DEMO_SPEED = 2;
+const CONNECT_MS = 35000 / DEMO_SPEED;
+const TRAP_PENALTY = 15 * DEMO_SPEED;
 const VIRUS_MAX = 3;
-const REAL_DIALOG_GRACE_MS = 4000;
+const REAL_DIALOG_GRACE_MS = 4000 / DEMO_SPEED;
+const POPUP_SPAWN_MS = { min: 1500 / DEMO_SPEED, max: 3000 / DEMO_SPEED };
 const MAX_FAKE_POPUPS = 5;
 const MILESTONES = [25, 50, 75];
 
@@ -910,10 +913,10 @@ export default {
     function trapPopup(popup) {
       if (!running || phase !== "running") return;
       virus = Math.min(VIRUS_MAX, virus + 1);
-      progress = Math.max(0, progress - 15);
+      progress = Math.max(0, progress - TRAP_PENALTY);
       updateProgress();
       updateVirus();
-      notice(TEXT.notice.trap);
+      notice(TEXT.notice.trap(TRAP_PENALTY));
       removePopup(popup, { focusFallback: false });
       setPingu("angry");
       if (virus >= 2) {
@@ -1130,8 +1133,11 @@ export default {
       if (!running || paused || phase !== "running") return;
 
       const wait =
-        delay ??
-        Math.max(1500, 3000 - progress * 15);
+        (delay ?? Math.max(1500, 3000 - progress * 15)) / DEMO_SPEED;
+      const clampedWait = Math.max(
+        POPUP_SPAWN_MS.min,
+        Math.min(POPUP_SPAWN_MS.max, wait),
+      );
 
       popupTimer = setTimer(() => {
         popupTimer = 0;
@@ -1142,7 +1148,7 @@ export default {
           spawnFake();
         }
         schedulePopup();
-      }, wait);
+      }, clampedWait);
     }
 
     function startPuzzle() {
@@ -1222,7 +1228,12 @@ export default {
       const elapsedMs = Math.max(0, performance.now() - startedAt - pausedMs);
       const virusMargin = Math.max(0, VIRUS_MAX - virus);
       const seconds = elapsedMs / 1000;
-      const speed = clamp(1 - Math.max(0, seconds - 35) / 20, 0, 1);
+      const targetSeconds = CONNECT_MS / 1000;
+      const speed = clamp(
+        1 - Math.max(0, seconds - targetSeconds) / (targetSeconds * 0.55),
+        0,
+        1,
+      );
       const score = clamp(
         Math.round(46 + virusMargin * 12 + speed * 18),
         0,
