@@ -51,6 +51,19 @@ an error. Without API keys, the fact-check and logic registers withdraw and verd
 The keys are read from environment variables only (see `.env.example` for the names); never commit
 them.
 
+### Put the API online with its keys (Render)
+
+The museum site on Cloudflare only serves files, so the Python API runs on Render. `render.yaml`
+at the repo root describes the service.
+
+1. On render.com: **New → Blueprint**, pick this repository.
+2. Render asks for `GROQ_API_KEY` and `FACTCHECK_API_KEY`: paste the keys there, nowhere else.
+3. Once deployed, open `https://minerve-musee-api.onrender.com/api/health`: `"ia": true` and
+   `"factcheck": true` mean the keys work.
+4. If Render gave another address, update it in `musee/frontend/shared/config.js`.
+
+The free service sleeps after 15 minutes: open `/api/health` a couple of minutes before the jury.
+
 ## Methods (shown in the game)
 
 - Six registers (published fact-checks, sources, logic, numbers, tone, AI) each give k favourable
