@@ -46,7 +46,7 @@ function chapterHTML(c) {
              <p class="choice__k">Entrer dans le défi · chapitre ${c.n}</p>
              <h4>${esc(c.defiTitle)}</h4>
              <p>${esc(c.defiWhat)}</p>
-             ${c.defi === 2 ? "" : `<button class="btn btn--gold" type="button" data-enter="${c.defi}">Jouer le défi ▸</button>`}
+             <button class="btn btn--gold" type="button" data-enter="${c.defi}">Jouer le défi ▸</button>
            </div>
          </article>
          <button class="choice choice--recap" type="button" data-recap="${c.n}"><span class="choice__k">Ou bien</span><strong>Continuer l'histoire</strong><em>Minerve te raconte ce qui s'y passe, sans quitter le musée</em></button>
