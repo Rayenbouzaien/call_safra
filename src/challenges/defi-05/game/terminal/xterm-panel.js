@@ -7,6 +7,7 @@ import { createShell, C, sha256Upper, sleep } from "./shell.js";
 import FILES from "./challenge-files.js";
 import { mountHelpPanel, decodeSolution } from "./help-panel.js";
 import SOLUTIONS from "./solutions.js";
+import * as sfx from "../sfx.js";
 
 export { C };
 export const PROMPT = `${C.amber}guest@keypad-2041${C.reset}:${C.blue}~${C.reset}$ `;
@@ -121,6 +122,7 @@ function expand(p) {
 function unlocked({ out, curator }) {
   out("");
   out(`${C.ok}>> PORTE 2041 DÉVERROUILLÉE${C.reset}`);
+  sfx.unlock();
   curator("Accès… autorisé. Vous êtes le premier en cinquante ans.");
   markSolved();
 }
@@ -156,6 +158,7 @@ const commands = {
       if (!pw) return err("usage : doorctl try <motdepasse>");
       if (await verify(pw)) return unlocked(sh);
       addFailure();
+      sfx.buzz();
       out(`${pw.toUpperCase()} ... ${C.err}refusé${C.reset}  ${C.dim}(tentatives échouées : ${state.failedAttempts.toLocaleString("en-US")})${C.reset}`);
       if (state.failedAttempts % 3 === 0) curator(QUIPS[Math.floor(Math.random() * QUIPS.length)]);
       return;
@@ -179,6 +182,7 @@ const commands = {
         const tag = `[${String(i + 1).padStart(w)}/${list.length}] ${list[i].toUpperCase()} ... `;
         if (await verify(list[i])) { out(`${tag}${C.ok}ACCEPTÉ ✔${C.reset}`); return unlocked(sh); }
         addFailure();
+        sfx.tick();
         out(`${tag}${C.err}refusé${C.reset}`);
       }
       out(`${C.dim}aucune correspondance. tentatives échouées : ${state.failedAttempts.toLocaleString("en-US")}${C.reset}`);
@@ -202,6 +206,7 @@ function skipChallenge() {
   t.write("\r\n");
   t.writeln(`${C.warn}>> DÉFI PASSÉ${C.reset}`);
   t.writeln(`${C.ok}>> PORTE 2041 DÉVERROUILLÉE${C.reset} ${C.dim}(forçage manuel)${C.reset}`);
+  sfx.unlock();
   t.writeln(`${C.cyan}CONSERVATEUR : …Un forçage ? D'où vient-il ? Très bien. Entrez, visiteur.${C.reset}`);
   markSolved();
 }

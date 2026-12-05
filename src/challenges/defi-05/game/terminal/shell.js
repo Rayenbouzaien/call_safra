@@ -5,6 +5,7 @@
 import { Terminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 import { createVFS } from "./vfs.js";
+import * as sfx from "../sfx.js";
 
 // ANSI colour helpers
 export const C = {
@@ -95,7 +96,7 @@ export function createShell({ files, user, host, home, start = home, boot, comma
   const prompt = () => `${promptColor}${user}@${host}${C.reset}:${C.blue}${shortPath(state.cwd)}${C.reset}$ `;
   const out = (s = "") => term.writeln(s);
   const err = (s) => term.writeln(`${C.err}${s}${C.reset}`);
-  const curator = (s) => term.writeln(`${C.cyan}CONSERVATEUR : ${s}${C.reset}`);
+  const curator = (s) => { sfx.glitch(0.4); sfx.speak("CURATOR", s.replace(/^\[indice [0-9/]+\] /, "")); term.writeln(`${C.cyan}CONSERVATEUR : ${s}${C.reset}`); };
   const resolve = (p) => { const abs = fs.normalize(state.cwd, p ?? "."); return [abs, fs.get(abs)]; };
   const needFile = (cmd, p) => {
     if (!p) { err(`${cmd} : opérande de fichier manquant`); return null; }
@@ -291,11 +292,12 @@ export function createShell({ files, user, host, home, start = home, boot, comma
     // a command is waiting for a typed answer (password prompt)
     if (asking) {
       const { resolve: done, hidden } = asking;
-      if (data === "\r") { term.write("\r\n"); asking = null; const a = input; input = ""; done(a); return; }
+      if (data === "\r") { sfx.enter(); term.write("\r\n"); asking = null; const a = input; input = ""; done(a); return; }
       if (data === "\x03") { term.write("^C\r\n"); asking = null; input = ""; done(null); return; }
       if (data === "\x7f" || data === "\b") { if (input) { input = input.slice(0, -1); if (!hidden) term.write("\b \b"); } return; }
       if (data.startsWith("\x1b") || data.charCodeAt(0) < 32) return;
       const text = data.split(/[\r\n]/)[0].replace(/[\x00-\x1f]/g, "");
+      if (text) sfx.key();
       input += text;
       if (!hidden) term.write(text);
       return;
@@ -303,6 +305,7 @@ export function createShell({ files, user, host, home, start = home, boot, comma
     if (busy) { if (data === "\x03") cancelled = true; return; } // Ctrl+C stops a running command
 
     if (data === "\r") {
+      sfx.enter();
       term.write("\r\n");
       const line = input.trim();
       input = "";
@@ -317,7 +320,7 @@ export function createShell({ files, user, host, home, start = home, boot, comma
     if (data === "\x0c") { term.clear(); redraw(); return; }                        // Ctrl+L
     if (data === "\t") { complete(); return; }
     if (data === "\x7f" || data === "\b") {
-      if (input) { input = input.slice(0, -1); term.write("\b \b"); }
+      if (input) { input = input.slice(0, -1); term.write("\b \b"); sfx.key(); }
       return;
     }
     if (data === "\x1b[A") { if (historyIndex > 0) { historyIndex--; input = history[historyIndex]; redraw(); } return; }
@@ -332,6 +335,7 @@ export function createShell({ files, user, host, home, start = home, boot, comma
     // Only a multi-line paste loses its trailing spaces: a typed space arrives alone and must be kept.
     let text = data.replace(/\s*[\r\n]+\s*/g, " ").replace(/[\x00-\x1f]/g, "");
     if (/[\r\n]/.test(data)) text = text.replace(/ +$/, "");
+    if (text) sfx.key();
     input += text;
     term.write(text);
   }
@@ -372,6 +376,7 @@ export function createShell({ files, user, host, home, start = home, boot, comma
       term.open(el);
       enableClipboard(el);
       fitAddon.fit();
+      sfx.boot();
       term.write(boot.join("\n") + "\n" + prompt());
       term.onData(onData);
       mounted = true;

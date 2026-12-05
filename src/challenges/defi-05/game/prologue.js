@@ -4,6 +4,8 @@
 // waits for Enter / Space / click; at the end the page fades to black and opens story.html (Scene 01). Esc skips.
 // Art: scenes/imq1/ (served at /imq1/, 1376×768). Effect coordinates are in image pixels.
 
+import * as sfx from './sfx.js';
+
 const W = 1280, H = 720, IW = 1376, IH = 768;
 const Q = 7;                     // the opening quote, on black, before the title: everything else starts at Q
 const BODY = 75;                 // the prologue itself (times in SHOTS / LINES below are body times)
@@ -251,6 +253,7 @@ if (!new URLSearchParams(location.search).has('capture')) {
   const revealed = new Set(), passed = new Set();
   const lineAt = tt => LINES.findIndex(l => tt >= l[0] && tt < l[1]);
   const holdOf = i => LINES[i][1] - 0.2;
+  const narrate = sfx.talker();
   const typedOut = (i) => LINES[i][2] === 'YEAR' ? (t - LINES[i][0]) * 2.2 > 4.2 : (t - LINES[i][0]) * TYPE_CPS >= LINES[i][3].length;
 
   function advance() {
@@ -265,6 +268,7 @@ if (!new URLSearchParams(location.search).has('capture')) {
     leaving = true;
     if (windGain) windGain.gain.linearRampToValueAtTime(0, actx.currentTime + 0.8);
     els.fade.style.transition = 'opacity .8s'; els.fade.style.opacity = 1;
+    sfx.hush();
     setTimeout(() => { location.href = NEXT_PAGE; }, 900);
   }
 
@@ -291,6 +295,13 @@ if (!new URLSearchParams(location.search).has('capture')) {
     // footsteps while the wanderer is on screen
     if (t >= SHOTS[1].a + 1 && t < DURATION - 2 && fx >= stepAt) { footstep(); stepAt = fx + 0.6; }
     const li = lineAt(t);
+    // the narrator reads each line aloud (sfx.js; babble without a French voice). The year card is said in full.
+    if (li >= 0) {
+      const [a, , kind, txt] = LINES[li];
+      const said = kind === 'YEAR' ? `Nous sommes en ${txt}.` : kind === 'QUOTE' ? `${txt} ${QUOTE[1]}.` : txt;
+      const n = waiting || revealed.has(li) || kind === 'YEAR' ? said.length : Math.floor((t - a) * TYPE_CPS);
+      narrate(li, 'NARRATOR', said, n);
+    }
     window.renderFrame(t, fx, { waiting, full: waiting || (li >= 0 && revealed.has(li)) });
     if (t >= DURATION) { leave(); return; }
     requestAnimationFrame(loop);

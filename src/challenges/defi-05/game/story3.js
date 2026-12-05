@@ -4,6 +4,7 @@
 //   story3.html                     full scene
 //   story3.html?from=challenge      skip the title card and the intro: straight to the challenge
 import { showEnding } from "./ending.js";
+import * as sfx from "./sfx.js";
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const params = new URLSearchParams(location.search);
@@ -52,6 +53,8 @@ async function titleCard() {
   });
   try { const a = new (window.AudioContext || window.webkitAudioContext)(); a.resume().then(() => a.close()); } catch { /* no sound */ }
   title.classList.remove("show", "ready");
+  sfx.ambience(["hall", "fan"]);
+  sfx.whoosh();
   await sleep(700);
 }
 

@@ -1,6 +1,7 @@
 // The game's ending (Scene 03, after beat F): white-out, then the end card whose button opens the time-capsule site.
 // Shared by story2.html (Scene 02 continuing into Scene 03 in the same terminal) and story3.html (Scene 03 on its own).
 // Self-contained: injects its CSS and markup into #stage. Usage: showEnding(detail of challenge:solved { id: 3 }).
+import * as sfx from "./sfx.js";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const CSS = `
@@ -54,6 +55,9 @@ export async function showEnding({ failedAttempts = 0, hintsUsed = 0, ms = 0, sk
   await sleep(600);
   const white = document.getElementById("fin-white"), fin = document.getElementById("fin");
   white.classList.add("on");
+  sfx.ambience([], 2.5);
+  sfx.swell(0.3);
+  setTimeout(sfx.chime, 1800);
   await sleep(2400);
   onHidden?.();                  // under the white: hide the terminal
   fin.classList.add("on");

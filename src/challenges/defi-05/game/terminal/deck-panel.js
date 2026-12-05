@@ -10,6 +10,7 @@ import FILES from "./deck-files.js";
 import { playOwlEvent, playCuratorEnding } from "./owl.js";
 import { mountHelpPanel, decodeSolution } from "./help-panel.js";
 import SOLUTIONS from "./solutions.js";
+import * as sfx from "../sfx.js";
 
 // SHA-256 of the archive password (trimmed, UPPER-CASED). Plaintext is never shipped. Recompute with
 //   node -e "console.log(require('crypto').createHash('sha256').update('ANSWER').digest('hex'))"
@@ -190,10 +191,11 @@ const commands = {
       if (sub === "l") listArchive(out);
       else {
         out(`Extracting archive: ${file}`);
-        for (const [, attr, , name] of ARCHIVE_LIST) { out(`${C.dim}- ${name}${attr.startsWith("D") ? "/" : ""}${C.reset}`); await sleep(120); }
+        for (const [, attr, , name] of ARCHIVE_LIST) { out(`${C.dim}- ${name}${attr.startsWith("D") ? "/" : ""}${C.reset}`); sfx.tick(); await sleep(120); }
         out("");
       }
       out(`${C.ok}Everything is Ok${C.reset}`);
+      sfx.chime();
       if (sub === "x" || sub === "e") {
         if (!state.solved) await playCuratorEnding(sh);
         markSolved();
@@ -201,6 +203,7 @@ const commands = {
       return;
     }
     state.failedAttempts++;
+    sfx.buzz();
     err(`ERROR: ${file}`);
     err(sub === "l" ? "Impossible d'ouvrir l'archive chiffrée. Mauvais mot de passe ?" : "Erreur de données dans le fichier chiffré. Mauvais mot de passe ?");
     if (!state.owlSeen) { await owl(sh); return; }   // beat E: the first wrong password wakes the Owl
@@ -249,6 +252,7 @@ function skipChallenge() {
     sh.out(`${C.dim}7z : LAST_BACKUP.7z ouverte (forçage manuel)${C.reset}`);
     listArchive(sh.out);
     sh.out(`${C.ok}Everything is Ok${C.reset}`);
+    sfx.chime();
     await playCuratorEnding(sh);
     markSolved();
   });

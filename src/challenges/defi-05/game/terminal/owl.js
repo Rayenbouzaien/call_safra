@@ -35,12 +35,9 @@ const noiseStr = (n) => Array.from({ length: n }, () => NOISE[rnd(NOISE.length)]
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------------------------------------------------------------- sound (tiny WebAudio, no files)
-let actx = null;
-export function audio() {
-  try { actx ??= new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; }
-  if (actx.state === "suspended") actx.resume();
-  return actx;
-}
+// one AudioContext for the whole page, shared with the scenes' sound effects (sfx.js)
+export { audio } from "../sfx.js";
+import { audio, voice, glitch, speak } from "../sfx.js";
 export function sfxStatic(dur = 0.35, vol = 0.18) {
   const a = audio(); if (!a) return;
   const buf = a.createBuffer(1, Math.floor(a.sampleRate * dur), a.sampleRate), d = buf.getChannelData(0);
@@ -179,13 +176,18 @@ export async function say(dlg, who, text, { scramble = true } = {}) {
   dlg.querySelector(".who").textContent = LABELS[who] ?? who;
   const out = dlg.querySelector(".txt");
   const owl = who.startsWith("OWL") && scramble;
-  const ticks = who.startsWith("OWL");
+  // encrypted Owl lines keep their scrambled ticks; everything else is read aloud (or babbles without a French voice)
+  if (who === "CURATOR") glitch(0.5);
+  const spoken = !owl && speak(who, text);
+  const ticks = owl || (who.startsWith("OWL") && !spoken);
+  const speaker = ticks || spoken ? null : who;
   let typed = false, early = false;
   const first = waitAdvance(dlg).then(() => { if (!typed) early = true; });
   for (let i = 1; i <= text.length && !early; i++) {
     // the owl's voice: the last few letters keep scrambling while it "speaks"
     out.textContent = text.slice(0, i) + (owl ? noiseStr(Math.min(3, text.length - i)) : "");
     if (ticks && i % 2 === 0) sfxTick();
+    else if (speaker && i % 2 === 0 && /[\p{L}\p{N}]/u.test(text[i - 1])) voice(speaker);
     await sleep(ticks ? 34 : 26);
   }
   typed = true;

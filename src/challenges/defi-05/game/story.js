@@ -2,6 +2,8 @@
 // window.renderFrame(t) is deterministic, so render.mjs can capture it frame-perfectly.
 // All effect coordinates are in image pixels (images are 1376×768).
 
+import * as sfx from './sfx.js';
+
 const W = 1280, H = 720, IW = 1376, IH = 768;
 export const DURATION = 88;
 
@@ -282,6 +284,29 @@ if (!new URLSearchParams(location.search).has('capture')) {
     if (!revealed.has(i) && (t - a) * TYPE_CPS < txt.length) { revealed.add(i); return; } // finish typing
     passed.add(i); ff = true; ffTo = LINES[i][1];   // rush only to the end of this line
   }
+  // ---- sound: room ambience per shot, footsteps, dialogue blips, timed cues (sfx.js) ----
+  const AMB = { ext: ['wind'], hall: ['hall'], ante: ['hall', 'hum'], r2030: ['hall', 'drips'], r2037: ['hall', 'hum', 'alarm'], door: ['hum', 'tension'] };
+  const WALK = [[6, 14.6, true], [14.6, 28], [29, 33], [37.4, 40], [49.8, 52], [62.8, 70]];   // [from, to, outside]
+  const CUES = [
+    [0.4, () => sfx.swell(0.2)],
+    ...LINES.filter(l => l[2] === 'CURATOR').map(l => [l[0], () => sfx.glitch(0.6)]),
+    ...LINES.filter(l => l[2] === 'PLAQUE').map(l => [l[0], sfx.bell]),
+    [75.0, sfx.keypad],
+    [82.8, () => { sfx.whoosh(); sfx.beep(880, 0.3); }],
+  ];
+  const talk = sfx.talker();
+  let walked = 0, stepAt = 0;
+  function sound(prevT, li, full) {
+    sfx.cues(prevT, t, CUES);
+    const shot = SHOTS.filter(s => t >= s.a && t < s.b).pop();
+    if (shot) sfx.ambience(AMB[shot.fx] || []);
+    if (li >= 0) { const [a, , who, txt] = LINES[li]; talk(li, who, txt, full ? txt.length : Math.floor((t - a) * TYPE_CPS)); }
+    const w = WALK.find(([a, b]) => t >= a && t < b);
+    if (w && t > prevT) {
+      walked += t - prevT;
+      if (walked >= 0.55 && fx - stepAt > 0.2) { walked = 0; stepAt = fx; sfx.step(!!w[2]); }
+    }
+  }
   // ---- terminal panel (visual only): opened from the challenge card ----
   const termWrap = document.getElementById('term-wrap');
   const termOpen = () => termWrap.classList.contains('open');
@@ -297,7 +322,7 @@ if (!new URLSearchParams(location.search).has('capture')) {
     termWrap.classList.remove('show');
     setTimeout(() => termWrap.classList.remove('open'), 250);
   }
-  document.getElementById('connect').addEventListener('click', e => { e.stopPropagation(); openTerminal(); });
+  document.getElementById('connect').addEventListener('click', e => { e.stopPropagation(); sfx.click(); sfx.boot(); openTerminal(); });
   document.getElementById('term-close').addEventListener('click', e => { e.stopPropagation(); closeTerminal(); });
   termWrap.addEventListener('click', () => xtermPanel.then(({ term }) => term.focus()));   // click anywhere in the panel to type
 
@@ -307,6 +332,7 @@ if (!new URLSearchParams(location.search).has('capture')) {
     const n = e.detail?.failedAttempts ?? 48213;
     setTimeout(() => {
       closeTerminal();
+      sfx.ambience([], 1.2);
       const black = Object.assign(document.createElement('div'), { className: 'layer' });
       Object.assign(black.style, { background: '#000', opacity: 0, transition: 'opacity 1.2s', zIndex: 50 });
       document.getElementById('stage').appendChild(black);
@@ -342,11 +368,13 @@ if (!new URLSearchParams(location.search).has('capture')) {
     const i = startLine >= 0 ? startLine : nl;
     if (i >= 0 && !passed.has(i) && next >= holdOf(i)) { next = holdOf(i); waiting = true; }
     if (next >= END_HOLD) { next = END_HOLD; ff = false; }
+    const prevT = t;
     t = next;
     stage.classList.toggle('challenge', t >= END_HOLD);
     stage.style.cursor = t >= END_HOLD ? 'default' : 'pointer';
     const li = lineAt(t);
     const full = waiting || (li >= 0 && revealed.has(li));
+    sound(prevT, li, full);
     window.renderFrame(t, fx, { waiting: waiting || t >= END_HOLD, full });
     requestAnimationFrame(loop);
   };

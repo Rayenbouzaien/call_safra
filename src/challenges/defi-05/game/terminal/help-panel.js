@@ -61,6 +61,7 @@ const CSS = `
 .hp-answer b { color: var(--hp-accent); font-size: 20px; letter-spacing: 2px; margin-left: 8px; }
 `;
 
+import * as sfx from "../sfx.js";
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 // `code` spans in hint text: backticks become <code>
 const rich = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
@@ -146,6 +147,7 @@ export function mountHelpPanel({ wrap, hints, solution, onHint, onSkip, onSoluti
     e.stopPropagation();
     const el = e.target.closest("[data-a]");
     if (!el || el.disabled) return;
+    if (el.dataset.a !== "copy") sfx.click();
     switch (el.dataset.a) {
       case "hint": if (mode === "hint") close(); else if (!unlocked) unlockNext(); else { viewing = unlocked - 1; renderHint(); } break;
       case "more": unlockNext(); break;

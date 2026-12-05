@@ -4,6 +4,7 @@
 // Art: scenes/imq2/ (served at /imq2/, 1376×768) + imq/scene_3.jpg for the door. Effect coordinates are in image pixels.
 // After Challenge 02, Scene 03 continues on this page in the same terminal (enterScene3 below; scenes/03-the-way-back.md).
 import { showEnding } from './ending.js';
+import * as sfx from './sfx.js';
 
 const W = 1280, H = 720, IW = 1376, IH = 768;
 const S = 4.5;                 // title-card offset: every time below is "blueprint time + S"
@@ -377,6 +378,40 @@ if (!params.has('capture')) {
     if (!revealed.has(i) && (t - a) * TYPE_CPS < txt.length) { revealed.add(i); return; }
     passed.add(i); ff = true; ffTo = LINES[i][1];
   }
+  // ---- sound (sfx.js): the door, the empty room, the drive, the deck ----
+  const ambienceAt = (tt) => {
+    const k = tt - S;
+    if (k < 1.2) return ['hum', 'tension'];   // the keypad, still sealed
+    if (k < 13.8) return ['hall', 'hum'];     // the door swings open
+    if (k < 51.8) return ['hall', 'draft'];   // inside: wind through the hole in the ceiling
+    return ['hall', 'draft', 'fan'];          // the deck is running
+  };
+  const WALK = [[S + 14, S + 20], [S + 24, S + 35]];
+  const CUES = [
+    [0.4, () => sfx.swell(0.18)],
+    [S + 1.2, () => { sfx.clunk(); sfx.hiss(); }],
+    [S + 2.0, () => { sfx.creak(6, 0.05); sfx.swell(0.3); }],
+    [S + 16, () => sfx.creak(1.3, 0.025)],
+    ...LINES.filter(l => l[2] === 'CURATOR').map(l => [l[0], () => sfx.glitch(l[0] > S + 56 ? 0.9 : 0.6)]),
+    ...LINES.filter(l => l[2] === 'TAG').map(l => [l[0], sfx.bell]),
+    [S + 53.5, sfx.usb],
+    // the commands typing on the deck's screen (22 letters/s), and each output line landing
+    ...SCREEN.flatMap(([kind, txt, at]) => kind === '$'
+      ? [...txt].map((_, j) => [S + at + j / 22, sfx.key]).concat([[S + at + txt.length / 22 + 0.05, sfx.enter]])
+      : [[S + at, () => sfx.tick()]]),
+    [CARD_AT, () => { sfx.whoosh(); sfx.beep(880, 0.3); }],
+  ];
+  const talk = sfx.talker();
+  let walked = 0, stepAt = 0;
+  function sound(prevT, li, full) {
+    sfx.cues(prevT, t, CUES);
+    if (!stage.classList.contains('s3')) sfx.ambience(ambienceAt(t));
+    if (li >= 0) { const [a, , who, txt] = LINES[li]; talk(li, who, txt, full ? txt.length : Math.floor((t - a) * TYPE_CPS)); }
+    if (WALK.some(([a, b]) => t >= a && t < b) && t > prevT) {
+      walked += t - prevT;
+      if (walked >= 0.55 && fx - stepAt > 0.2) { walked = 0; stepAt = fx; sfx.step(); }
+    }
+  }
   // ---- deck terminal: opened from the Challenge 02 card (same flow as Scene 01) ----
   const termWrap = $('term-wrap');
   const termOpen = () => termWrap.classList.contains('open');
@@ -393,7 +428,7 @@ if (!params.has('capture')) {
     termWrap.classList.remove('show');
     setTimeout(() => termWrap.classList.remove('open'), 250);
   }
-  $('open').addEventListener('click', e => { e.stopPropagation(); openTerminal(); });
+  $('open').addEventListener('click', e => { e.stopPropagation(); sfx.click(); sfx.boot(); openTerminal(); });
   $('term-close').addEventListener('click', e => { e.stopPropagation(); closeTerminal(); });
   termWrap.addEventListener('click', () => deckPanel.then(({ term }) => term.focus()));   // click anywhere in the panel to type
 
@@ -407,6 +442,8 @@ if (!params.has('capture')) {
     stage.insertBefore($('owl'), $('title'));
     stage.insertBefore($('owl-dlg'), $('title'));
     stage.classList.add('s3', 'talking');   // 'talking' keeps Challenge 03's help bar hidden until the intro ends
+    sfx.ambience(['hall', 'fan']);
+    sfx.whoosh();
     document.title = 'Scène 3 — Le chemin du retour';
     $('net').textContent = 'eth0 DOWN';
     net.adoptShell(deck.deckShell, termWrap);
@@ -453,10 +490,12 @@ if (!params.has('capture')) {
     const i = startLine >= 0 ? startLine : nl;
     if (i >= 0 && !passed.has(i) && next >= holdOf(i)) { next = holdOf(i); waiting = true; }
     if (next >= END_HOLD) { next = END_HOLD; ff = false; }
+    const prevT = t;
     t = next;
     stage.classList.toggle('challenge', t >= END_HOLD);
     stage.style.cursor = t >= END_HOLD ? 'default' : 'pointer';
     const li = lineAt(t);
+    sound(prevT, li, waiting || (li >= 0 && revealed.has(li)));
     window.renderFrame(t, fx, { waiting: waiting || t >= END_HOLD, full: waiting || (li >= 0 && revealed.has(li)) });
     requestAnimationFrame(loop);
   };

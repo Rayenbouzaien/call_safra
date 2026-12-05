@@ -10,6 +10,7 @@ import { CAPSULE_SHA256, FRAGS, DECOY } from "./capsule.js";
 import { playIntro, skipIntro, owlReplay, playEnding } from "./scene3.js";
 import { mountHelpPanel, decodeSolution } from "./help-panel.js";
 import SOLUTIONS from "./solutions.js";
+import * as sfx from "../sfx.js";
 
 const FRAG = decodeSolution(FRAGS);          // the 3 capsule fragments, in seq order
 const dns = makeDNS(FRAG, DECOY);
@@ -371,10 +372,12 @@ async function relay(sh) {
     const y = a.trim();
     if (y === "2026") {
       state.relayDone = true;
+      sfx.chime();
       sh.out(`${C.green}seq=2/3 ${FRAG[1]}${C.reset}`);
       line("le chemin du retour est complet. va.");
       return sh.out(`${C.dim}(connexion fermée)${C.reset}`);
     }
+    sfx.buzz();
     line(y === "2041" ? "c'est l'année où tout s'est arrêté." : y === "2091" ? "c'est là où tu es, pas là où tu vas." : "non.");
   }
   sh.out(`${C.dim}connexion fermée par l'hôte distant${C.reset}`);
@@ -490,9 +493,11 @@ async function chrono(args, sh) {
   if (isDecoy(link)) {
     state.decoyTries++;
     sh.out(`${C.err}REFUSÉ${C.reset}`);
+    sfx.buzz();
     return sh.curator(state.decoyTries >= 3 ? "Toujours en avant, visiteur. Toujours en avant." : "Il n'y a pas de retour en arrière, visiteur. Seulement en avant.");
   }
   sh.out(`${C.err}PAS DE RÉPONSE${C.reset}`);
+  sfx.buzz();
   const pieces = FRAG.filter((f) => link.includes(f)).length;
   if (pieces === 2) sh.err("chrono : lien de capsule incomplet (2 morceaux sur 3)");
   else sh.err(`chrono : aucune capsule ne répond à ${link}`);
