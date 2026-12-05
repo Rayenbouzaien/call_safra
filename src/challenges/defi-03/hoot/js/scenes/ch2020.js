@@ -42,6 +42,7 @@ const TEXT = {
     death: (deaths) =>
       `Infected. ${deaths} so far. The level restarts; the year does not.`,
     restart: "Restarting this level. The year keeps going.",
+    missing: "The game is not on this server yet.",
   },
   controls: {
     summary: "Controls",
@@ -77,6 +78,10 @@ const TEXT = {
     moveOn: "Move on",
     stay: "See what the year kept",
     healthLeft: (value) => `Health left: ${value}%`,
+    missingTitle: "This game is not here yet.",
+    missingBody:
+      "Pingu's ice adventure has not been put online with the rest of the museum. Skip it for now: the year keeps going.",
+    missingAction: "Skip to",
     levels: (level, total) => `Levels: ${level} / ${total}`,
   },
   pingu: {
@@ -375,6 +380,11 @@ export default {
     function onMessage(event) {
       if (destroyed || !el.iframe || event.source !== el.iframe.contentWindow) return;
       const data = event.data;
+      // The museum's page answers instead of the game when covid/ is not deployed.
+      if (data?.type === "future:not-found") {
+        gameMissing();
+        return;
+      }
       if (!data || data.type !== "hoot:covid") return;
 
       if (data.event === "level") {
@@ -435,8 +445,54 @@ export default {
         el.iframe.focus({ preventScroll: true });
       });
 
-      el.iframe.src = `./covid/index.html?embed=1${isDebug() ? "&debug=1" : ""}`;
+      const gameUrl = `./covid/index.html?embed=1${isDebug() ? "&debug=1" : ""}`;
+      // A plain 404 (local servers) is caught here; Cloudflare answers 200 with the museum's
+      // page instead, which then posts "future:not-found" (see onMessage).
+      fetch(gameUrl, { method: "HEAD" })
+        .then((response) => {
+          if (!response.ok) gameMissing();
+        })
+        .catch(() => {});
+      el.iframe.src = gameUrl;
       el.iframe.focus({ preventScroll: true });
+    }
+
+    /** The game's files are not deployed: say so and let the player move on. */
+    function gameMissing() {
+      if (destroyed || phase !== "play") return;
+      phase = "done";
+      removeFrame();
+      el.poster.hidden = false;
+      el.posterLine.textContent = TEXT.status.missing;
+      setStatus(TEXT.status.missing);
+      el.restart.hidden = true;
+      el.dialogTitle.textContent = TEXT.dialog.missingTitle;
+      el.dialogBody.innerHTML = `<p class="pd-dialog__note">${TEXT.dialog.missingBody}</p>`;
+      el.dialogActions.innerHTML = `
+        <button class="pd-btn pd-btn--primary" type="button" data-action="dialog-skip">${TEXT.dialog.missingAction} ${ctx.next?.label ?? "2022–25"}</button>
+      `;
+      el.dialogActions.hidden = false;
+      setPingu("sad");
+      announce(TEXT.dialog.missingBody);
+      if (typeof el.dialog.showModal === "function" && !el.dialog.open) {
+        el.dialog.showModal();
+      } else {
+        el.dialog.setAttribute("open", "");
+      }
+      el.dialogActions.querySelector('[data-action="dialog-skip"]')?.focus();
+    }
+
+    function skipMissingGame() {
+      if (destroyed) return;
+      ctx.complete({
+        flags: { pandemicComplete: true, pandemicSkipped: true },
+        next: ctx.next?.year ?? "2022-25",
+        card: {
+          title: "The lockdown",
+          body: "Pingu's game was not online, so this memory stays half-remembered. The year still happened.",
+          facts: TEXT.dialog.facts,
+        },
+      });
     }
 
     /* -------------------------------------------------------------- end */
@@ -570,6 +626,7 @@ export default {
       }
       if (action === "dialog-remember") completeWith("2006");
       if (action === "dialog-move") completeWith(ctx.next?.year ?? "2023");
+      if (action === "dialog-skip") skipMissingGame();
     });
 
     el.dialog.addEventListener("cancel", (event) => event.preventDefault());
@@ -641,6 +698,11 @@ export default {
   onComplete(result) {
     const pingu = getPingu();
     if (!pingu) return;
+    if (result.flags?.pandemicSkipped) {
+      pingu.setMood("sad");
+      pingu.say(TEXT.status.missing, 3800);
+      return;
+    }
     pingu.setMood(result.fail ? "sad" : "happy");
     pingu.say(result.fail ? TEXT.pingu.fail : TEXT.pingu.won, 3800);
     pingu.pulse?.();

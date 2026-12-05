@@ -2,6 +2,18 @@
 <html lang="fr" data-era="1">
 <head>
 <meta charset="UTF-8" />
+<script>
+  // The museum never runs inside a frame. Cloudflare answers a missing file with this page, so a
+  // défi whose iframe points at a file that is not deployed would load the whole museum inside
+  // itself. Stop here, tell the parent page, and show a short notice instead.
+  if (window.self !== window.top) {
+    window.stop();
+    try { parent.postMessage({ type: "future:not-found", path: location.pathname }, location.origin); } catch (e) { /* cross-origin parent */ }
+    document.documentElement.innerHTML = '<head><meta charset="utf-8"><title>Introuvable</title></head>'
+      + '<body style="margin:0;display:grid;place-items:center;min-height:100vh;background:#111;color:#ddd;font:16px/1.5 system-ui,sans-serif;text-align:center;padding:24px">'
+      + '<p>Ce contenu n’est pas en ligne.<br><small style="opacity:.6">This content is not deployed.</small></p></body>';
+  }
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#1a120b" />
 <meta name="description" content="FUTURE 2006–2046 : le musée des réussites de l'humanité, raconté par Minerve, une chouette qui a perdu la mémoire. Nuit de l'Info 2026." />
